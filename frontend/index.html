@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MoMo SafePay Guard</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+      nav { display: flex; gap: .5rem; margin: 1rem 0; }
+      button { padding: .55rem .8rem; cursor: pointer; }
+      .tab { display: none; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; }
+      .tab.active { display: block; }
+      pre { white-space: pre-wrap; background: #f5f5f5; padding: 1rem; border-radius: 8px; }
+      .notice { color: #8a4b00; }
+    </style>
+  </head>
+  <body>
+    <h1>MoMo SafePay Guard</h1>
+    <p class="notice">Bản mẫu dùng dữ liệu mô phỏng, không xử lý tiền thật.</p>
+    <nav>
+      <button data-tab="user">Người dùng</button>
+      <button data-tab="risk">Risk Operations</button>
+      <button data-tab="support">CSKH</button>
+    </nav>
+
+    <section id="user" class="tab active">
+      <h2>Người dùng</h2>
+      <p>Mô phỏng giao dịch có dấu hiệu rủi ro.</p>
+      <button id="run">Mô phỏng chuyển tiền</button>
+      <pre id="user-result">Chưa có quyết định.</pre>
+    </section>
+
+    <section id="risk" class="tab">
+      <h2>Risk Operations</h2>
+      <p>Theo dõi event, điểm rủi ro, lý do và policy action.</p>
+      <pre id="risk-result">Chưa có event.</pre>
+    </section>
+
+    <section id="support" class="tab">
+      <h2>CSKH / Resolution Center</h2>
+      <p>Xử lý tranh chấp ở cấp giao dịch, không khóa toàn bộ người bán.</p>
+      <pre id="support-result">Chưa có dispute.</pre>
+    </section>
+
+    <script>
+      const tabs = document.querySelectorAll('.tab');
+      const show = (name) => tabs.forEach((tab) => tab.classList.toggle('active', tab.id === name));
+      document.querySelectorAll('[data-tab]').forEach((button) => {
+        button.addEventListener('click', () => show(button.dataset.tab));
+      });
+
+      let latestEvent;
+      document.querySelector('#run').addEventListener('click', async () => {
+        const result = document.querySelector('#user-result');
+        result.textContent = 'Đang tạo event và tính rủi ro...';
+        try {
+          const transaction = {
+            sender_id: 'user_001', recipient_id: 'shop_001', amount: 5000000,
+            signals: {new_recipient: true, high_inflow_velocity: true, rapid_withdrawal: false, external_qr_or_link: true}
+          };
+          const eventResponse = await fetch('http://localhost:8000/api/simulator/transactions', {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(transaction)
+          });
+          latestEvent = await eventResponse.json();
+          const riskResponse = await fetch('http://localhost:8000/api/risk/score', {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(latestEvent)
+          });
+          const decision = await riskResponse.json();
+          result.textContent = JSON.stringify(decision, null, 2);
+          document.querySelector('#risk-result').textContent = JSON.stringify({event: latestEvent, decision}, null, 2);
+          document.querySelector('#support-result').textContent = JSON.stringify({
+            transaction_id: latestEvent.transaction_id,
+            status: 'chưa mở tranh chấp',
+            note: 'Có thể mở dispute ở cấp giao dịch sau khi hoàn thiện module CSKH.'
+          }, null, 2);
+        } catch (error) {
+          result.textContent = 'Không kết nối được backend. Có thể xem mock tại frontend/mock/.\n' + error;
+        }
+      });
+    </script>
+  </body>
+</html>
