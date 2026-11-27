@@ -1,0 +1,20 @@
+{
+  "transaction_id": "tx_demo_001",
+  "risk_score": 62,
+  "risk_band": "review_required",
+  "policy_action": "review_required",
+  "reasons": [
+    {
+      "code": "NEW_RECIPIENT",
+      "weight": 18,
+      "evidence": "Người nhận chưa từng giao dịch với người gửi"
+    },
+    {
+      "code": "HIGH_INFLOW_VELOCITY",
+      "weight": 28,
+      "evidence": "Người nhận có nhiều nguồn tiền mới trong thời gian ngắn"
+    }
+  ],
+  "policy_version": "v0.1.0",
+  "prototype": true
+}
