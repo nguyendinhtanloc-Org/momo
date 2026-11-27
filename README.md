@@ -1,100 +1,164 @@
-# Người Thân Trong Lưới
+# MoMo SafePay Guard
 
-**Cuộc thi:** MoMo Tech Contest 2026 — *"Imagine the Future Workspace (Human Centered. AI Powered)"*
-**Chủ đề:** Chống lừa đảo (trọng tâm) kết hợp Trợ lý AI.
+**Cuộc thi:** MoMo Tech Contest 2026 — *Imagine the Future Workspace (Human Centered. AI Powered)*  
+**Định vị:** Lớp hỗ trợ ra quyết định rủi ro trước giao dịch (*explainable pre-transaction risk decision layer*)
 
-**Người Thân Trong Lưới** là trạm xác minh gia đình đa kênh giúp đưa người thân được ủy quyền vào vòng can thiệp đúng lúc khi phát hiện dấu hiệu lừa đảo (giả danh công an, ngân hàng, thuế, VNeID, báo người thân tai nạn cấp cứu…). Hệ thống kết hợp **LLM trích xuất có cấu trúc** (Text / Audio / Ảnh chụp màn hình) với **Rule Engine 2 tầng deterministic có nguồn & phiên bản**, hỗ trợ **Safety Check-in 1 chạm ("Tôi đang an toàn")** và **Timeout Fallback tại chỗ**.
+SafePay Guard là bản mẫu hỗ trợ quyết định trước giao dịch. Hệ thống nhận các tín hiệu mô phỏng về người nhận, giao dịch, tốc độ dòng tiền và ngữ cảnh; sau đó trả về điểm rủi ro có giải thích và hành động chính sách: cho phép, yêu cầu xem xét, trì hoãn hoặc đưa vào hàng đợi xem xét.
 
----
+> Đây là bản mẫu dùng dữ liệu mô phỏng. Hệ thống không kết nối sổ cái thanh toán, không giữ/hoàn tiền thật và không tuyên bố phát hiện đầy đủ mã độc điều khiển từ xa từ trình duyệt.
 
-## 1. Cấu trúc thư mục
+## Cấu trúc dự án
 
 ```text
 momo/
-├── PROPOSAL.md         # Đề xuất sản phẩm & kiến trúc chi tiết
-├── API_CONTRACT.md     # Hợp đồng REST + WebSocket + JSON Schema giữa BE & FE
-├── TIMELINE.md         # Kế hoạch triển khai 8 ngày (26/11 – 03/12/2026)
-├── requirements.txt    # Thư viện Python cho Backend & kiểm thử
-├── .env.example        # Mẫu biến môi trường (copy thành .env trước khi chạy)
-├── scripts/
-│   └── test_apis.py    # Script kiểm tra kết nối Gemini, Groq, Supabase
-├── backend/            # FastAPI + WebSocket + Rule Engine + STT/LLM (Người A)
-├── frontend/           # React + TypeScript Web App 2 vai (Người B)
-├── eval/               # Bộ kiểm thử 70 transcript + 10–15 audio + Error Analysis
-└── docs/               # Slide 10 trang, PDF hướng dẫn 1 trang, kịch bản Video
+├── docs/
+│   ├── proposal/PROPOSAL.md       # Đề xuất sản phẩm
+│   ├── api/API_CONTRACT.md        # Hợp đồng API
+│   ├── planning/PLAN.md           # Kế hoạch thực hiện
+│   ├── planning/TIMELINE.md       # Lịch công việc hai người
+│   └── demo/README.md             # Tài liệu demo và phát hành
+├── backend/
+│   ├── main.py                    # Ứng dụng FastAPI
+│   ├── risk/                      # Tính điểm và chọn hành động
+│   └── tests/                     # Kiểm thử backend
+├── frontend/                      # Giao diện trình duyệt tối giản
+├── eval/                          # Đánh giá dữ liệu mô phỏng
+│   └── data/transactions.json     # Các tình huống kiểm thử
+├── scripts/                       # Công cụ phụ trợ
+├── .github/workflows/ci.yml       # CI: chạy test và kiểm tra biên dịch
+├── requirements.txt
+└── .env.example
 ```
 
----
+## Cài đặt môi trường ảo
 
-## 2. Hướng dẫn cài đặt & chạy (Local)
+### macOS/Linux
 
-### Bước 1: Tạo môi trường ảo Python & cài thư viện
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate        # macOS / Linux
-# .venv\Scripts\activate         # Windows PowerShell
-
-pip install --upgrade pip
+source .venv/bin/activate
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### Bước 2: Cấu hình biến môi trường
-```bash
-cp .env.example .env
-```
-Mở file `.env` và điền các API key:
-- `GEMINI_API_KEY` (lấy tại https://aistudio.google.com/apikey — key AI Studio dạng `AIza...`)
-- `GEMINI_API_KEY_BACKUP` *(khuyến nghị — key phụ từ Gmail thứ 2 để xoay khi gặp `429`)*
-- `GROQ_API_KEY` (lấy tại https://console.groq.com/keys)
-- `DATABASE_URL` (chuỗi **Session Pooler URI** `postgresql://...` từ Supabase; có thể để trống lúc dev local để tự dùng SQLite)
+### Windows PowerShell
 
-### Bước 3: Kiểm tra kết nối API trước khi chạy
-```bash
-python3 scripts/test_apis.py
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
-### Bước 4: Chạy Backend (FastAPI + WebSocket)
+Nếu Windows chặn chạy script, chỉ áp dụng cho phiên PowerShell hiện tại:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
+### Windows Command Prompt
+
+```bat
+py -3 -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+## Chạy backend
+
+Sau khi kích hoạt môi trường ảo:
+
 ```bash
 uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
-- Kiểm tra nhanh: `http://localhost:8000/health`
+
+- Kiểm tra hoạt động: `http://localhost:8000/health`
 - Tài liệu Swagger: `http://localhost:8000/docs`
+- API tính rủi ro: `POST http://localhost:8000/api/risk/score`
 
-### Bước 5: Chạy Frontend (React + Vite)
-```bash
-cd frontend
-npm install
-npm run dev
-```
-- Truy cập Web App: `http://localhost:5173`
+Ví dụ gọi API bằng macOS/Linux:
 
-### Bước 6: Chạy bộ kiểm thử (Unit test Rule Engine & Evaluation)
 ```bash
-pytest
+curl -X POST http://localhost:8000/api/risk/score \
+  -H 'Content-Type: application/json' \
+  -d '{"sender_id":"user-1","recipient_id":"recipient-1","amount":5000000,"new_recipient":true,"high_inflow_velocity":true,"rapid_withdrawal":true}'
 ```
 
----
+Ví dụ gọi API bằng Windows PowerShell:
 
-## 3. Công nghệ & Khai báo theo Thể lệ Cuộc thi (Điều 12.4, 28.1, 28.4)
+```powershell
+$body = @{ sender_id = "user-1"; recipient_id = "recipient-1"; amount = 5000000; new_recipient = $true; high_inflow_velocity = $true; rapid_withdrawal = $true } | ConvertTo-Json
+Invoke-RestMethod -Uri http://localhost:8000/api/risk/score -Method Post -ContentType "application/json" -Body $body
+```
 
-### 3.1. Công nghệ & Thư viện mã nguồn mở
-- **Backend:** Python 3.11+, FastAPI (MIT), Uvicorn (BSD-3), Pydantic (MIT), SQLAlchemy (MIT), `httpx` (BSD-3), `psycopg2-binary` (LGPL), `pytest` (MIT).
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS (MIT).
-- **Triển khai:** Vercel (Frontend), Render (Backend), Supabase PostgreSQL (Database).
+## Chạy giao diện trình duyệt
 
-### 3.2. Tài sản có sẵn (Điều 28.1)
-- Bộ 12 rule chống lừa đảo được tổng hợp và trích dẫn từ các **cảnh báo công khai chính thống** của Bộ Công an, Công an các địa phương, Sở GD&ĐT và các tổ chức tài chính/bệnh viện (ghi rõ nguồn, URL và ngày xác minh trong từng rule).
-- Toàn bộ mã nguồn ứng dụng, kiến trúc Rule Engine 2 tầng, giao diện Web 2 vai và kịch bản đánh giá đều được đội tự xây dựng mới trong thời gian diễn ra cuộc thi.
+Mở cửa sổ terminal thứ hai tại thư mục gốc:
 
-### 3.3. Công cụ & Dịch vụ AI đã sử dụng (Điều 28.4)
-- **API vận hành trong sản phẩm:**
-  - Google Gemini API (`gemini-2.5-flash`, `gemini-2.5-flash-lite`) — trích xuất dấu hiệu có cấu trúc (Text & Vision) và sinh hướng dẫn can thiệp Pha 2.
-  - Groq API (`whisper-large-v3-turbo` cho STT tiếng Việt; model LLM text dự phòng).
-- **Công cụ AI hỗ trợ phát triển:** AI coding assistant hỗ trợ lập trình, rà soát tài liệu và tạo biến thể câu thoại mô phỏng (toàn bộ nhãn đánh giá được 2 thành viên đội kiểm duyệt độc lập).
+```bash
+python3 -m http.server 5173 --directory frontend
+```
 
-### 3.4. Nguồn dữ liệu, Quyền riêng tư & Căn cứ sử dụng (Điều 12.4)
-- **Dữ liệu kiểm thử:** 70 tình huống transcript là **dữ liệu mô phỏng tự tạo** dựa trên các thủ đoạn cảnh báo công khai; 10–15 bản ghi audio do **chính các thành viên trong đội đóng vai thu âm** với sự đồng ý đầy đủ, không sử dụng dữ liệu cá nhân của bên thứ ba.
-- **Quyền riêng tư trong sản phẩm:**
-  - Phiên bảo vệ chỉ chạy khi người dùng chủ động bật và xác nhận đồng ý (consent); có nút dừng và nút xóa toàn bộ dữ liệu phiên.
-  - Không lưu file audio, ảnh hoặc transcript đầy đủ theo mặc định; chỉ lưu lịch sử dấu hiệu/rule tối thiểu đã che thông tin định danh.
-  - **Minh bạch nhà cung cấp AI:** Phiên bản dự thi dùng API free tier (Gemini / Groq) nên chỉ khuyến nghị dùng dữ liệu mô phỏng / đã ẩn danh; thời gian lưu trữ dữ liệu phía nhà cung cấp tuân theo chính sách của Google AI Studio và Groq.
+Windows:
+
+```powershell
+python -m http.server 5173 --directory frontend
+```
+
+Mở `http://localhost:5173`. Bấm **Chạy kịch bản tài khoản trung gian** để gọi backend và xem điểm rủi ro, lý do và hành động chính sách.
+
+## Chạy kiểm thử
+
+macOS/Linux:
+
+```bash
+pytest -q
+python -m compileall -q backend
+```
+
+Windows:
+
+```powershell
+python -m pytest -q
+python -m compileall -q backend
+```
+
+Chạy một nhóm test:
+
+```bash
+pytest backend/tests/test_risk.py -q
+pytest backend/tests/test_api.py -q
+```
+
+## Kiểm tra dịch vụ bên ngoài
+
+Chỉ chạy khi cần kiểm tra API key hoặc cơ sở dữ liệu trong `.env`:
+
+```bash
+python3 scripts/test_apis.py       # macOS/Linux
+python scripts/test_apis.py        # Windows
+```
+
+## CI
+
+`.github/workflows/ci.yml` chạy tự động khi có `push` hoặc `pull request`:
+
+- Python 3.11 và 3.12.
+- Cài thư viện trong `requirements.txt`.
+- Chạy toàn bộ test.
+- Kiểm tra biên dịch mã Python.
+
+## Phạm vi đến 01/12/2026
+
+- Tính điểm rủi ro có giải thích và bộ chọn hành động chính sách.
+- Bộ dữ liệu mô phỏng gồm tình huống hợp lệ, người nhận mới, tài khoản trung gian, tranh chấp tam giác và thiếu dữ kiện.
+- Mô phỏng bước ủy quyền thanh toán.
+- Nhật ký quyết định.
+- Luồng Trung tâm tra soát ở cấp giao dịch.
+- Chỉ số đánh giá mô phỏng: precision, recall, tỷ lệ báo nhầm, tỷ lệ đưa vào xem xét, độ phủ lý do và độ trễ.
+
+Các tính năng production như giữ/giải phóng tiền thật, tín hiệu thiết bị native, huấn luyện mô hình trên dữ liệu thật và xác thực khuôn mặt production không nằm trong phạm vi chính của bản mẫu.
+
+Xem [đề xuất](docs/proposal/PROPOSAL.md), [hợp đồng API](docs/api/API_CONTRACT.md), [kế hoạch](docs/planning/PLAN.md) và [timeline](docs/planning/TIMELINE.md) để biết chi tiết.
