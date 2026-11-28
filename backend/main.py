@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.dispute.router import router as dispute_router
 from backend.audit.service import (
     append_audit,
     event_fingerprint,
@@ -9,8 +10,18 @@ from backend.audit.service import (
     set_fingerprint,
 )
 from backend.risk.service import evaluate_event
-from backend.simulator.schemas import PaymentCreatedEvent, TransactionCreate
-from backend.simulator.service import create_payment_event
+from backend.simulator.schemas import (
+    PaymentCreatedEvent,
+    Transaction,
+    TransactionConfirm,
+    TransactionCreate,
+)
+from backend.simulator.service import (
+    create_payment_event,
+    execute_transaction as execute_simulator_transaction,
+    get_transaction,
+    list_transactions,
+)
 
 app = FastAPI(title="MoMo SafePay Guard Prototype", version="0.1.0")
 
@@ -86,7 +97,7 @@ def execute_transaction_by_id(
     transaction_id: str, payload: TransactionConfirm, policy_action: str = "low_risk"
 ) -> Transaction:
     try:
-        return execute_transaction(transaction_id, payload.action, policy_action)
+        return execute_simulator_transaction(transaction_id, payload.action, policy_action)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
