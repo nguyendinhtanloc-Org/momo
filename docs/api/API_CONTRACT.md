@@ -99,7 +99,30 @@ Response:
 }
 ```
 
-## 6. Tính điểm rủi ro
+## 6. Chạy giao dịch từ đầu đến cuối
+
+`POST /api/simulator/transactions/execute`
+
+Request: dùng `TransactionCreate` gồm `sender_id`, `recipient_id`, `amount` và `signals`.
+
+Response:
+
+```json
+{
+  "event": {"event": "payment.created", "transaction_id": "tx_001"},
+  "decision": {"transaction_id": "tx_001", "risk_score": 62, "policy_action": "review_required"}
+}
+```
+
+Endpoint này mô phỏng toàn bộ luồng: tạo event → tính rủi ro → chọn policy → ghi audit. Dữ liệu audit chỉ lưu trong bộ nhớ của process ở bản mẫu và sẽ mất khi backend khởi động lại. Cùng `transaction_id` với payload giống nhau là thao tác lặp an toàn; cùng `transaction_id` nhưng payload khác sẽ trả `409 Conflict`.
+
+## 7. Audit log
+
+`GET /api/audit/{transaction_id}`
+
+Trả về các event của một giao dịch: `payment.created`, `risk.evaluation.started`, `risk.decision.created` và event policy. Nếu không tìm thấy transaction, API trả `404`.
+
+## 8. Tính điểm rủi ro
 
 `POST /api/risk/score`
 
