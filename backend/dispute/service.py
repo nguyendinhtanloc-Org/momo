@@ -1,6 +1,8 @@
 from datetime import datetime, timezone
 import uuid
+
 from backend.dispute.schemas import Dispute, DisputeCreate, DisputeResolve, EvidenceSubmit
+from backend.simulator.service import TRANSACTIONS_DB
 
 # Lưu trữ in-memory cho bản mẫu (prototype)
 DISPUTES_DB: dict[str, Dispute] = {}
@@ -21,6 +23,16 @@ class DisputeService:
     def create_dispute(data: DisputeCreate) -> Dispute:
         now = datetime.now(timezone.utc)
         dispute_id = f"dp_{uuid.uuid4().hex[:8]}"
+
+        # Kiểm tra logic nghiệp vụ thực tế:
+        # Nếu giao dịch tồn tại trong hệ thống, chỉ cho phép mở khiếu nại khi đã thanh toán thành công
+        if data.transaction_id in TRANSACTIONS_DB:
+            tx = TRANSACTIONS_DB[data.transaction_id]
+            if tx.status != "payment_completed":
+                raise ValueError(
+                    f"Giao dịch {data.transaction_id} đang ở trạng thái '{tx.status}'. "
+                    "Chỉ được mở khiếu nại cho giao dịch đã hoàn tất (payment_completed)!"
+                )
 
         # Khi mở dispute, lập tức chuyển sang 'evidence_requested' để yêu cầu Merchant nộp hóa đơn
         dispute = Dispute(
