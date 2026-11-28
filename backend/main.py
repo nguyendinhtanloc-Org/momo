@@ -16,10 +16,16 @@ app = FastAPI(title="MoMo SafePay Guard Prototype", version="0.1.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Gắn router của Dispute
+app.include_router(dispute_router)
+
+# Lưu trữ audit logs cho Tab Risk Operations
+AUDIT_LOGS: list[dict] = []
 
 
 @app.get("/health")
@@ -62,10 +68,36 @@ def execute_transaction(transaction: TransactionCreate) -> dict:
     return {"event": event.model_dump(mode="json"), "decision": execute_event(event)}
 
 
+@app.get("/api/simulator/transactions", response_model=list[Transaction])
+def get_transactions() -> list[Transaction]:
+    return list_transactions()
+
+
+@app.get("/api/simulator/transactions/{transaction_id}", response_model=Transaction)
+def get_transaction_by_id(transaction_id: str) -> Transaction:
+    tx = get_transaction(transaction_id)
+    if not tx:
+        raise HTTPException(status_code=404, detail="Không tìm thấy giao dịch")
+    return tx
+
+
+@app.post("/api/simulator/transactions/{transaction_id}/execute", response_model=Transaction)
+def execute_transaction_by_id(
+    transaction_id: str, payload: TransactionConfirm, policy_action: str = "low_risk"
+) -> Transaction:
+    try:
+        return execute_transaction(transaction_id, payload.action, policy_action)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @app.post("/api/webhooks/payment-created")
 def receive_payment_created(event: PaymentCreatedEvent) -> dict:
     decision = execute_event(event)
     return {"status": "accepted", "transaction_id": event.transaction_id, "decision": decision}
+
+
+# ==================== RISK SCORING & AUDIT LOGS ====================
 
 
 @app.post("/api/risk/score")
