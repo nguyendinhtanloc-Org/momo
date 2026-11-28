@@ -6,6 +6,13 @@ from backend.risk.policy import choose_action
 from backend.simulator.schemas import PaymentCreatedEvent, TransactionCreate
 from backend.simulator.service import create_payment_event
 
+
+#PHUONG
+from backend.dispute.router import router as dispute_router
+
+
+
+
 app = FastAPI(title="MoMo SafePay Guard Prototype", version="0.1.0")
 
 app.add_middleware(
@@ -14,7 +21,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
+#router sau khi khoi tao app
+app.include_router(dispute_router)
 
 @app.get("/health")
 def health() -> dict[str, str]:
@@ -46,3 +54,4 @@ def risk_score(event: PaymentCreatedEvent) -> dict:
         "policy_version": "v0.1.0",
         "prototype": True,
     }
+
