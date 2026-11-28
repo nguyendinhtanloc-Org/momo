@@ -4,79 +4,180 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MoMo SafePay Guard</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <style>
-      body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
-      nav { display: flex; gap: .5rem; margin: 1rem 0; }
-      button { padding: .55rem .8rem; cursor: pointer; }
-      .tab { display: none; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; }
+      :root { color-scheme: light; font-family: system-ui, sans-serif; }
+      body { max-width: 1100px; margin: 0 auto; padding: 1.5rem; color: #1f2937; background: #f7f8fa; }
+      h1, h2, h3 { margin-top: 0; }
+      nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+      button { border: 1px solid #cbd5e1; border-radius: 6px; background: white; padding: .55rem .8rem; cursor: pointer; }
+      button:hover, button.active { background: #e8f0ff; border-color: #2563eb; }
+      .tab { display: none; border: 1px solid #e5e7eb; border-radius: 10px; background: white; padding: 1.25rem; box-shadow: 0 2px 8px #0000000d; }
       .tab.active { display: block; }
-      pre { white-space: pre-wrap; background: #f5f5f5; padding: 1rem; border-radius: 8px; }
-      .notice { color: #8a4b00; }
+      .scenario-list { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+      .notice, .fallback { border-radius: 6px; padding: .75rem; background: #fff7ed; color: #9a3412; }
+      .status { border-radius: 6px; padding: .75rem; background: #eff6ff; color: #1d4ed8; }
+      .error { border-radius: 6px; padding: .75rem; background: #fef2f2; color: #b91c1c; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem; margin: 1rem 0; }
+      .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: .9rem; }
+      .label { color: #64748b; font-size: .85rem; }
+      .value { font-size: 1.15rem; font-weight: 650; }
+      .reason { border-left: 4px solid #f59e0b; margin: .5rem 0; padding: .5rem .75rem; background: #fffbeb; }
+      .timeline { border-left: 2px solid #93c5fd; padding-left: 1rem; }
+      .timeline li { margin: .65rem 0; }
+      .muted { color: #64748b; }
+      .hidden { display: none; }
+      @media (max-width: 430px) { body { padding: 1rem; } button { width: 100%; } .scenario-list { display: grid; } }
     </style>
   </head>
   <body>
     <h1>MoMo SafePay Guard</h1>
-    <p class="notice">Bản mẫu dùng dữ liệu mô phỏng, không xử lý tiền thật.</p>
-    <nav>
-      <button data-tab="user">Người dùng</button>
-      <button data-tab="risk">Risk Operations</button>
-      <button data-tab="support">CSKH</button>
+    <p class="notice">Bản mẫu dùng dữ liệu mô phỏng. Không xử lý, giữ hoặc hoàn tiền thật.</p>
+
+    <nav aria-label="Các vai trò">
+      <button class="tab-button active" data-tab="user">Người dùng</button>
+      <button class="tab-button" data-tab="risk">Risk Operations</button>
+      <button class="tab-button" data-tab="support">CSKH / Resolution Center</button>
     </nav>
 
     <section id="user" class="tab active">
       <h2>Người dùng</h2>
-      <p>Mô phỏng giao dịch có dấu hiệu rủi ro.</p>
-      <button id="run">Mô phỏng chuyển tiền</button>
-      <pre id="user-result">Chưa có quyết định.</pre>
+      <p class="muted">Chọn một kịch bản để mô phỏng giao dịch trước khi hoàn tất.</p>
+      <div class="scenario-list" aria-label="Kịch bản mô phỏng">
+        <button data-scenario="legitimate">Giao dịch hợp lệ</button>
+        <button data-scenario="newRecipient">Người nhận mới</button>
+        <button data-scenario="mule">Tài khoản trung gian</button>
+        <button data-scenario="triangularDispute">Tranh chấp tam giác</button>
+      </div>
+      <div id="user-status" class="status">Chưa có giao dịch nào được mô phỏng.</div>
+      <div id="user-result" class="grid"></div>
+      <div id="user-reasons"></div>
     </section>
 
     <section id="risk" class="tab">
       <h2>Risk Operations</h2>
-      <p>Theo dõi event, điểm rủi ro, lý do và policy action.</p>
-      <pre id="risk-result">Chưa có event.</pre>
+      <p class="muted">Theo dõi event, decision, lý do và audit timeline của giao dịch gần nhất.</p>
+      <div id="risk-result"></div>
+      <h3>Audit timeline</h3>
+      <ol id="audit-timeline" class="timeline"><li class="muted">Chưa có event.</li></ol>
     </section>
 
     <section id="support" class="tab">
       <h2>CSKH / Resolution Center</h2>
-      <p>Xử lý tranh chấp ở cấp giao dịch, không khóa toàn bộ người bán.</p>
-      <pre id="support-result">Chưa có dispute.</pre>
+      <p class="muted">Tranh chấp được xử lý ở cấp giao dịch, không khóa toàn bộ người bán.</p>
+      <div id="support-result"></div>
+      <div id="dispute-actions" class="scenario-list hidden">
+        <button data-dispute-status="dispute_opened">Mở tranh chấp</button>
+        <button data-dispute-status="evidence_requested">Yêu cầu bằng chứng</button>
+        <button data-dispute-status="evidence_received">Đã nhận bằng chứng</button>
+        <button data-dispute-status="review_pending">Chuyển sang review</button>
+      </div>
     </section>
 
+    <script src="mock/scenarios.js"></script>
     <script>
-      const tabs = document.querySelectorAll('.tab');
-      const show = (name) => tabs.forEach((tab) => tab.classList.toggle('active', tab.id === name));
-      document.querySelectorAll('[data-tab]').forEach((button) => {
-        button.addEventListener('click', () => show(button.dataset.tab));
-      });
+      const scenarioData = window.SafePayScenarios;
+      const state = { selected: null, event: null, decision: null, dispute: null, usingFallback: false };
+      const disputeFlow = ['payment_completed', 'dispute_opened', 'evidence_requested', 'evidence_received', 'review_pending', 'released', 'refunded'];
 
-      let latestEvent;
-      document.querySelector('#run').addEventListener('click', async () => {
-        const result = document.querySelector('#user-result');
-        result.textContent = 'Đang tạo event và tính rủi ro...';
-        try {
-          const transaction = {
-            sender_id: 'user_001', recipient_id: 'shop_001', amount: 5000000,
-            signals: {new_recipient: true, high_inflow_velocity: true, rapid_withdrawal: false, external_qr_or_link: true}
-          };
-          const eventResponse = await fetch('http://localhost:8000/api/simulator/transactions', {
-            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(transaction)
-          });
-          latestEvent = await eventResponse.json();
-          const riskResponse = await fetch('http://localhost:8000/api/risk/score', {
-            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(latestEvent)
-          });
-          const decision = await riskResponse.json();
-          result.textContent = JSON.stringify(decision, null, 2);
-          document.querySelector('#risk-result').textContent = JSON.stringify({event: latestEvent, decision}, null, 2);
-          document.querySelector('#support-result').textContent = JSON.stringify({
-            transaction_id: latestEvent.transaction_id,
-            status: 'chưa mở tranh chấp',
-            note: 'Có thể mở dispute ở cấp giao dịch sau khi hoàn thiện module CSKH.'
-          }, null, 2);
-        } catch (error) {
-          result.textContent = 'Không kết nối được backend. Có thể xem mock tại frontend/mock/.\n' + error;
-        }
-      });
+      const byId = (id) => document.getElementById(id);
+      const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[char]));
+      const getScenario = (key) => scenarioData[key];
+
+      function showTab(name) {
+        document.querySelectorAll('.tab').forEach((tab) => tab.classList.toggle('active', tab.id === name));
+        document.querySelectorAll('.tab-button').forEach((button) => button.classList.toggle('active', button.dataset.tab === name));
+      }
+
+      function renderReasons(reasons) {
+        if (!reasons.length) return '<p class="muted">Không có tín hiệu rủi ro nổi bật.</p>';
+        return '<h3>Lý do và bằng chứng</h3>' + reasons.map((reason) => `
+          <div class="reason"><strong>${escapeHtml(reason.code)}</strong> (+${escapeHtml(reason.weight)})<br>${escapeHtml(reason.evidence)}</div>
+        `).join('');
+      }
+
+      function renderDecision() {
+        const { event, decision } = state;
+        if (!event || !decision) return;
+        byId('user-result').innerHTML = `
+          <div class="card"><div class="label">Transaction ID</div><div class="value">${escapeHtml(event.transaction_id)}</div></div>
+          <div class="card"><div class="label">Số tiền</div><div class="value">${Number(event.amount).toLocaleString('vi-VN')} đ</div></div>
+          <div class="card"><div class="label">Risk score</div><div class="value">${escapeHtml(decision.risk_score)}</div></div>
+          <div class="card"><div class="label">Risk band</div><div class="value">${escapeHtml(decision.risk_band)}</div></div>
+          <div class="card"><div class="label">Policy action</div><div class="value">${escapeHtml(decision.policy_action)}</div></div>
+        `;
+        byId('user-reasons').innerHTML = renderReasons(decision.reasons || []);
+        byId('risk-result').innerHTML = `
+          <div class="grid">
+            <div class="card"><div class="label">Event</div><div class="value">payment.created</div></div>
+            <div class="card"><div class="label">Người gửi → người nhận</div><div class="value">${escapeHtml(event.sender_id)} → ${escapeHtml(event.recipient_id)}</div></div>
+            <div class="card"><div class="label">Policy version</div><div class="value">${escapeHtml(decision.policy_version || 'v0.1.0')}</div></div>
+          </div>${renderReasons(decision.reasons || [])}`;
+        byId('audit-timeline').innerHTML = [
+          ['payment.created', 'Đã tạo giao dịch mô phỏng'],
+          ['risk.evaluation.started', 'Bắt đầu phân tích tín hiệu'],
+          ['risk.decision.created', 'Đã tạo quyết định rủi ro'],
+          [`policy.${decision.policy_action}`, `Áp dụng hành động ${decision.policy_action}`]
+        ].map(([type, message], index) => `<li><strong>10:00:0${index}</strong> — ${escapeHtml(type)}<br><span class="muted">${escapeHtml(message)}</span></li>`).join('');
+        state.dispute = { dispute_id: `dp_${event.transaction_id}`, transaction_id: event.transaction_id, merchant_id: event.recipient_id, disputed_amount: event.amount, status: 'payment_completed' };
+        renderDispute();
+      }
+
+      function renderDispute() {
+        const dispute = state.dispute;
+        if (!dispute) return;
+        byId('support-result').innerHTML = `<div class="grid">
+          <div class="card"><div class="label">Dispute ID</div><div class="value">${escapeHtml(dispute.dispute_id)}</div></div>
+          <div class="card"><div class="label">Transaction ID</div><div class="value">${escapeHtml(dispute.transaction_id)}</div></div>
+          <div class="card"><div class="label">Merchant</div><div class="value">${escapeHtml(dispute.merchant_id)}</div></div>
+          <div class="card"><div class="label">Số tiền tranh chấp</div><div class="value">${Number(dispute.disputed_amount).toLocaleString('vi-VN')} đ</div></div>
+          <div class="card"><div class="label">Trạng thái</div><div class="value">${escapeHtml(dispute.status)}</div></div>
+        </div><p class="notice">Đây là luồng mô phỏng. Không có tiền thật bị giữ hoặc hoàn; không khóa toàn bộ người bán.</p>`;
+        byId('dispute-actions').classList.remove('hidden');
+      }
+
+      function mockDecision(key) {
+        const scenario = getScenario(key);
+        state.event = { ...scenario.transaction, event: 'payment.created', transaction_id: scenario.decision.transaction_id, created_at: new Date().toISOString() };
+        state.decision = scenario.decision;
+        state.usingFallback = true;
+        byId('user-status').className = 'fallback';
+        byId('user-status').textContent = 'Đang hiển thị kết quả mô phỏng để frontend có thể chạy độc lập.';
+        renderDecision();
+      }
+
+      async function getRiskDecision(key) {
+        const scenario = getScenario(key);
+        const response = await fetch('http://localhost:8000/api/simulator/transactions', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(scenario.transaction) });
+        if (!response.ok) throw new Error('Không tạo được giao dịch mô phỏng');
+        const event = await response.json();
+        const riskResponse = await fetch('http://localhost:8000/api/risk/score', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(event) });
+        if (!riskResponse.ok) throw new Error('Không tính được điểm rủi ro');
+        state.event = event;
+        state.decision = await riskResponse.json();
+        state.usingFallback = false;
+        byId('user-status').className = 'status';
+        byId('user-status').textContent = 'Đã nhận quyết định từ backend mô phỏng.';
+        renderDecision();
+      }
+
+      document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => showTab(button.dataset.tab)));
+      document.querySelectorAll('[data-scenario]').forEach((button) => button.addEventListener('click', async () => {
+        const key = button.dataset.scenario;
+        state.selected = key;
+        byId('user-status').className = 'status';
+        byId('user-status').textContent = 'Đang phân tích giao dịch...';
+        byId('user-result').innerHTML = '';
+        try { await getRiskDecision(key); } catch (error) { mockDecision(key); }
+      }));
+      document.querySelectorAll('[data-dispute-status]').forEach((button) => button.addEventListener('click', () => {
+        const next = button.dataset.disputeStatus;
+        if (!state.dispute) return;
+        const currentIndex = disputeFlow.indexOf(state.dispute.status);
+        const nextIndex = disputeFlow.indexOf(next);
+        if (nextIndex === currentIndex + 1) state.dispute.status = next;
+        renderDispute();
+      }));
     </script>
   </body>
 </html>
