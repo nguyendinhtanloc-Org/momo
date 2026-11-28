@@ -35,7 +35,10 @@ def test_payment_webhook_accepts_contract_event():
     )
     response = client.post("/api/webhooks/payment-created", json=event.model_dump(mode="json"))
     assert response.status_code == 200
-    assert response.json() == {"status": "accepted", "transaction_id": "tx_test"}
+    payload = response.json()
+    assert payload["status"] == "accepted"
+    assert payload["transaction_id"] == "tx_test"
+    assert payload["decision"]["transaction_id"] == "tx_test"
 
 
 def test_transaction_simulator_rejects_non_positive_amount():
