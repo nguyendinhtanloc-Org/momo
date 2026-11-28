@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -25,9 +27,19 @@ from backend.simulator.service import (
 
 app = FastAPI(title="MoMo SafePay Guard Prototype", version="0.1.0")
 
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000",
+    ).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -65,6 +77,7 @@ def execute_event(event: PaymentCreatedEvent) -> dict:
         decision = evaluate_event(event)
         append_audit(event.transaction_id, "risk.decision.created", decision=decision)
         append_audit(event.transaction_id, f"policy.{decision['policy_action']}", policy_action=decision["policy_action"])
+        AUDIT_LOGS.append({"transaction_id": event.transaction_id, **decision})
     return decision
 
 
@@ -114,6 +127,11 @@ def receive_payment_created(event: PaymentCreatedEvent) -> dict:
 @app.post("/api/risk/score")
 def risk_score(event: PaymentCreatedEvent) -> dict:
     return execute_event(event)
+
+
+@app.get("/api/risk/audit-logs")
+def get_risk_audit_logs() -> list[dict]:
+    return AUDIT_LOGS
 
 
 @app.get("/api/audit/{transaction_id}")
