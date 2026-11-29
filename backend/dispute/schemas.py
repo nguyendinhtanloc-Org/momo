@@ -2,7 +2,6 @@ from datetime import datetime, timezone
 from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
-# Khớp 100% với trạng thái đã ghi trong docs/api/API_CONTRACT.md
 DisputeStatus = Literal[
     "dispute_opened",
     "evidence_requested",

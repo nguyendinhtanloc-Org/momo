@@ -5,7 +5,6 @@ client = TestClient(app)
 
 
 def test_dispute_full_lifecycle():
-    # 1. Test mở tranh chấp thành công
     payload = {
         "transaction_id": "tx_999",
         "merchant_id": "shop_xyz",
@@ -19,12 +18,10 @@ def test_dispute_full_lifecycle():
     assert data["status"] == "evidence_requested"
     dispute_id = data["dispute_id"]
 
-    # 2. Test lấy thông tin tranh chấp vừa tạo
     get_res = client.get(f"/api/disputes/{dispute_id}")
     assert get_res.status_code == 200
     assert get_res.json()["dispute_id"] == dispute_id
 
-    # 3. Test nộp bằng chứng hóa đơn
     evidence_payload = {
         "evidence_type": "invoice",
         "evidence_url": "https://momo.vn/evidence/bill_123.jpg",
@@ -35,7 +32,6 @@ def test_dispute_full_lifecycle():
     assert evi_res.json()["status"] == "review_pending"
     assert len(evi_res.json()["evidence_list"]) == 1
 
-    # 4. Test giải quyết tranh chấp (Release tiền cho Shop)
     resolve_payload = {"decision": "release", "resolution_note": "Hóa đơn hợp lệ, giải phóng tiền cho shop"}
     resolve_res = client.post(f"/api/disputes/{dispute_id}/resolve", json=resolve_payload)
     assert resolve_res.status_code == 200

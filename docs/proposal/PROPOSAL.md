@@ -262,7 +262,7 @@ Trong roadmap, người dùng có thể chọn một người liên hệ tin c�
 
 | Thành phần | Công nghệ | Vai trò |
 |---|---|---|
-| Demo Web App | React/Next.js + TypeScript + Tailwind | Mô phỏng payment flow, cảnh báo, Resolution Center |
+| Demo Web App | HTML/JavaScript thuần (prototype hiện tại); React/Next.js + TypeScript + Tailwind (hướng production) | Mô phỏng payment flow, cảnh báo, Resolution Center |
 | Backend | FastAPI + Uvicorn | Risk API, policy engine, simulator và audit events |
 | Risk engine | Python scoring/policy module | Tính điểm, lý do và hành động có phiên bản |
 | Synthetic data | JSON/SQLite/PostgreSQL local | Dữ liệu giao dịch mô phỏng và test fixtures |
