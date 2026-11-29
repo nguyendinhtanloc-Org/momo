@@ -50,7 +50,6 @@ def test_transaction_simulator_rejects_non_positive_amount():
 
 
 def test_transaction_full_lifecycle_execution_and_audit():
-    # 1. Tạo giao dịch mô phỏng
     create_res = client.post(
         "/api/simulator/transactions",
         json={
@@ -64,13 +63,11 @@ def test_transaction_full_lifecycle_execution_and_audit():
     tx_data = create_res.json()
     tx_id = tx_data["transaction_id"]
 
-    # 2. Tính điểm rủi ro
     score_res = client.post("/api/risk/score", json=tx_data)
     assert score_res.status_code == 200
     decision = score_res.json()
     assert "risk_score" in decision
 
-    # 3. Xác nhận thực thi thanh toán thành công
     exec_res = client.post(
         f"/api/simulator/transactions/{tx_id}/execute",
         json={"action": "confirm"},
@@ -79,7 +76,6 @@ def test_transaction_full_lifecycle_execution_and_audit():
     assert exec_res.status_code == 200
     assert exec_res.json()["status"] == "payment_completed"
 
-    # 4. Kiểm tra Audit log đã ghi nhận
     audit_res = client.get("/api/risk/audit-logs")
     assert audit_res.status_code == 200
     logs = audit_res.json()
