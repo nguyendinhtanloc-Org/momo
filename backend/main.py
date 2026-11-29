@@ -44,10 +44,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Gắn router của Dispute
 app.include_router(dispute_router)
 
-# Lưu trữ audit logs cho Tab Risk Operations
 AUDIT_LOGS: list[dict] = []
 
 
@@ -121,7 +119,6 @@ def receive_payment_created(event: PaymentCreatedEvent) -> dict:
     return {"status": "accepted", "transaction_id": event.transaction_id, "decision": decision}
 
 
-# ==================== RISK SCORING & AUDIT LOGS ====================
 
 
 @app.post("/api/risk/score")

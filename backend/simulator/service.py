@@ -3,7 +3,6 @@ from uuid import uuid4
 
 from .schemas import PaymentCreatedEvent, Transaction, TransactionCreate
 
-# Lưu trữ in-memory cho các giao dịch mô phỏng
 TRANSACTIONS_DB: dict[str, Transaction] = {}
 
 
