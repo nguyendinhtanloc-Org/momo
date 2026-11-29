@@ -3,11 +3,11 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 TransactionStatus = Literal[
-    "created",            # Vừa tạo, chờ kiểm tra rủi ro
-    "payment_completed",  # Đã chuyển tiền thành công
-    "cooling_off",        # Đang trong thời gian chờ 15 phút
-    "held_for_review",    # Bị tạm giữ rà soát
-    "rejected",           # Bị từ chối
+    "created",
+    "payment_completed",
+    "cooling_off",
+    "held_for_review",
+    "rejected",
 ]
 
 
