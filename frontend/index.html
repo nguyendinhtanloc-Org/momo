@@ -136,25 +136,36 @@
         byId('dispute-actions').classList.remove('hidden');
       }
 
-      function mockDecision(key) {
+      async function postWithTimeout(url, body) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+        try {
+          const response = await fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: controller.signal });
+          if (!response.ok) throw new Error(`API trả lỗi ${response.status}`);
+          return response.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function mockDecision(key, apiError) {
         const scenario = getScenario(key);
         state.event = { ...scenario.transaction, event: 'payment.created', transaction_id: scenario.decision.transaction_id, created_at: new Date().toISOString() };
         state.decision = scenario.decision;
         state.usingFallback = true;
         byId('user-status').className = 'fallback';
-        byId('user-status').textContent = 'Đang hiển thị kết quả mô phỏng để frontend có thể chạy độc lập.';
+        byId('user-status').textContent = apiError
+          ? `API lỗi (${apiError.message}). Đang hiển thị dữ liệu mô phỏng thay thế, backend chưa kết nối hoặc trả lỗi.`
+          : 'Đang hiển thị kết quả mô phỏng để frontend có thể chạy độc lập.';
         renderDecision();
       }
 
       async function getRiskDecision(key) {
         const scenario = getScenario(key);
-        const response = await fetch('http://localhost:8000/api/simulator/transactions', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(scenario.transaction) });
-        if (!response.ok) throw new Error('Không tạo được giao dịch mô phỏng');
-        const event = await response.json();
-        const riskResponse = await fetch('http://localhost:8000/api/risk/score', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(event) });
-        if (!riskResponse.ok) throw new Error('Không tính được điểm rủi ro');
+        const event = await postWithTimeout('http://localhost:8000/api/simulator/transactions', scenario.transaction);
+        const decision = await postWithTimeout('http://localhost:8000/api/risk/score', event);
         state.event = event;
-        state.decision = await riskResponse.json();
+        state.decision = decision;
         state.usingFallback = false;
         byId('user-status').className = 'status';
         byId('user-status').textContent = 'Đã nhận quyết định từ backend mô phỏng.';
@@ -168,7 +179,7 @@
         byId('user-status').className = 'status';
         byId('user-status').textContent = 'Đang phân tích giao dịch...';
         byId('user-result').innerHTML = '';
-        try { await getRiskDecision(key); } catch (error) { mockDecision(key); }
+        try { await getRiskDecision(key); } catch (error) { mockDecision(key, error); }
       }));
       document.querySelectorAll('[data-dispute-status]').forEach((button) => button.addEventListener('click', () => {
         const next = button.dataset.disputeStatus;
