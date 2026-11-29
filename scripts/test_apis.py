@@ -192,7 +192,6 @@ def test_database(db_url: str) -> bool:
         print("  ❌ DATABASE_URL: Sai định dạng URI (không đọc được host)")
         return False
 
-    # 1. Thử kết nối thật nếu có psycopg / psycopg2
     for mod_name in ("psycopg", "psycopg2"):
         try:
             mod = __import__(mod_name)
@@ -210,7 +209,6 @@ def test_database(db_url: str) -> bool:
             print(f"  ❌ DATABASE_URL ({host}:{port}) — Lỗi xác thực/kết nối ({mod_name}): {e}")
             return False
 
-    # 2. Fallback: kiểm tra mở cổng TCP tới host:port
     t0 = time.perf_counter()
     try:
         with socket.create_connection((host, port), timeout=10):
