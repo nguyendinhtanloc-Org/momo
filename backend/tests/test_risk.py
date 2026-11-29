@@ -1,5 +1,5 @@
 from backend.risk.engine import score_transaction
-from backend.risk.policy import choose_action
+from backend.risk.policy import POLICY_VERSION, choose_action, choose_band
 
 
 def test_familiar_transaction_is_low_risk():
@@ -7,6 +7,7 @@ def test_familiar_transaction_is_low_risk():
     assert score == 0
     assert reasons == []
     assert choose_action(score) == "low_risk"
+    assert choose_band(score) == "low_risk"
 
 
 def test_mule_signals_require_review_or_hold():
@@ -20,3 +21,18 @@ def test_mule_signals_require_review_or_hold():
     assert score == 70
     assert len(reasons) == 3
     assert choose_action(score) == "hold_for_review"
+    assert choose_band(score) == "high_risk"
+
+
+def test_band_and_action_boundaries_match_contract():
+    assert choose_band(19) == "low_risk"
+    assert choose_band(40) == "review_required"
+    assert choose_band(69) == "review_required"
+    assert choose_band(70) == "high_risk"
+    assert choose_action(19) == "low_risk"
+    assert choose_action(20) == "cooling_off"
+    assert choose_action(39) == "cooling_off"
+    assert choose_action(40) == "review_required"
+    assert choose_action(69) == "review_required"
+    assert choose_action(70) == "hold_for_review"
+    assert POLICY_VERSION == "v0.1.0"
