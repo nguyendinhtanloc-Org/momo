@@ -24,6 +24,17 @@ low_risk | review_required | high_risk
 payment_completed | dispute_opened | evidence_requested | evidence_received | review_pending | released | refunded
 ```
 
+Luồng chuyển trạng thái:
+
+```text
+payment_completed (transaction)
+→ dispute_opened
+→ evidence_requested
+→ evidence_received
+→ review_pending
+→ released hoặc refunded
+```
+
 ### Thời gian
 
 Dùng định dạng ISO-8601 UTC.
@@ -167,3 +178,13 @@ Bản mẫu không:
 - dùng dữ liệu fraud production hoặc tuyên bố độ chính xác production.
 
 Hợp đồng production trong tương lai cần bổ sung quyền truy cập, idempotency, lưu audit, phân quyền, version policy, rollback, quyền xử lý dispute và nguồn của từng tín hiệu trước khi cho phép tác động lên giao dịch thật.
+
+## 9. Dispute API
+
+- `POST /api/disputes`: tạo dispute cho transaction đang ở `payment_completed`; trạng thái ban đầu là `dispute_opened`.
+- `POST /api/disputes/{dispute_id}/request-evidence`: `dispute_opened` → `evidence_requested`.
+- `POST /api/disputes/{dispute_id}/evidence`: `evidence_requested` → `evidence_received`.
+- `POST /api/disputes/{dispute_id}/submit-review`: `evidence_received` → `review_pending`.
+- `POST /api/disputes/{dispute_id}/resolve`: `review_pending` → `released` hoặc `refunded`.
+
+Transaction không tồn tại trả `404`; transaction chưa `payment_completed` và chuyển trạng thái không hợp lệ trả `400`.
