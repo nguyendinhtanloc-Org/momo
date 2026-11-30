@@ -65,12 +65,13 @@
     <section id="support" class="tab">
       <h2>CSKH / Resolution Center</h2>
       <p class="muted">Tranh chấp được xử lý ở cấp giao dịch, không khóa toàn bộ người bán.</p>
+      <div id="support-status" class="status">Sẵn sàng kết nối Dispute API thật.</div>
       <div id="support-result"></div>
       <div id="dispute-actions" class="scenario-list hidden">
-        <button data-dispute-status="dispute_opened">Mở tranh chấp</button>
-        <button data-dispute-status="evidence_requested">Yêu cầu bằng chứng</button>
-        <button data-dispute-status="evidence_received">Đã nhận bằng chứng</button>
-        <button data-dispute-status="review_pending">Chuyển sang review</button>
+        <button id="btn-open-dispute">1. Mở tranh chấp (API thật)</button>
+        <button id="btn-submit-evidence">2. Nộp bằng chứng hóa đơn (API thật)</button>
+        <button id="btn-resolve-release">3A. Duyệt giải phóng tiền (Release)</button>
+        <button id="btn-resolve-refund">3B. Hoàn trả nạn nhân (Refund)</button>
       </div>
     </section>
 
@@ -78,7 +79,7 @@
     <script>
       const scenarioData = window.SafePayScenarios;
       const state = { selected: null, event: null, decision: null, dispute: null, usingFallback: false };
-      const disputeFlow = ['payment_completed', 'dispute_opened', 'evidence_requested', 'evidence_received', 'review_pending', 'released', 'refunded'];
+      const API_BASE = 'http://localhost:8000';
 
       const byId = (id) => document.getElementById(id);
       const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[char]));
@@ -119,7 +120,16 @@
           ['risk.decision.created', 'Đã tạo quyết định rủi ro'],
           [`policy.${decision.policy_action}`, `Áp dụng hành động ${decision.policy_action}`]
         ].map(([type, message], index) => `<li><strong>10:00:0${index}</strong> — ${escapeHtml(type)}<br><span class="muted">${escapeHtml(message)}</span></li>`).join('');
-        state.dispute = { dispute_id: `dp_${event.transaction_id}`, transaction_id: event.transaction_id, merchant_id: event.recipient_id, disputed_amount: event.amount, status: 'payment_completed' };
+        
+        if (!state.dispute) {
+          state.dispute = { 
+            dispute_id: `chưa tạo`, 
+            transaction_id: event.transaction_id, 
+            merchant_id: event.recipient_id, 
+            disputed_amount: event.amount, 
+            status: 'payment_completed' 
+          };
+        }
         renderDispute();
       }
 
@@ -131,8 +141,10 @@
           <div class="card"><div class="label">Transaction ID</div><div class="value">${escapeHtml(dispute.transaction_id)}</div></div>
           <div class="card"><div class="label">Merchant</div><div class="value">${escapeHtml(dispute.merchant_id)}</div></div>
           <div class="card"><div class="label">Số tiền tranh chấp</div><div class="value">${Number(dispute.disputed_amount).toLocaleString('vi-VN')} đ</div></div>
-          <div class="card"><div class="label">Trạng thái</div><div class="value">${escapeHtml(dispute.status)}</div></div>
-        </div><p class="notice">Đây là luồng mô phỏng. Không có tiền thật bị giữ hoặc hoàn; không khóa toàn bộ người bán.</p>`;
+          <div class="card"><div class="label">Trạng thái State Machine</div><div class="value">${escapeHtml(dispute.status)}</div></div>
+        </div>
+        ${dispute.resolution_note ? `<p class="status">Ghi chú phân xử: ${escapeHtml(dispute.resolution_note)}</p>` : ''}
+        <p class="notice">Đây là luồng mô phỏng Dispute cấp giao dịch. Tạm giữ tiền tranh chấp, không khóa người bán.</p>`;
         byId('dispute-actions').classList.remove('hidden');
       }
 
@@ -141,7 +153,10 @@
         const timer = setTimeout(() => controller.abort(), 10000);
         try {
           const response = await fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: controller.signal });
-          if (!response.ok) throw new Error(`API trả lỗi ${response.status}`);
+          if (!response.ok) {
+            const errBody = await response.json().catch(() => ({}));
+            throw new Error(errBody.detail || `API trả lỗi ${response.status}`);
+          }
           return response.json();
         } finally {
           clearTimeout(timer);
@@ -155,18 +170,19 @@
         state.usingFallback = true;
         byId('user-status').className = 'fallback';
         byId('user-status').textContent = apiError
-          ? `API lỗi (${apiError.message}). Đang hiển thị dữ liệu mô phỏng thay thế, backend chưa kết nối hoặc trả lỗi.`
+          ? `API lỗi (${apiError.message}). Đang hiển thị dữ liệu mô phỏng thay thế.`
           : 'Đang hiển thị kết quả mô phỏng để frontend có thể chạy độc lập.';
         renderDecision();
       }
 
       async function getRiskDecision(key) {
         const scenario = getScenario(key);
-        const event = await postWithTimeout('http://localhost:8000/api/simulator/transactions', scenario.transaction);
-        const decision = await postWithTimeout('http://localhost:8000/api/risk/score', event);
+        const event = await postWithTimeout(`${API_BASE}/api/simulator/transactions`, scenario.transaction);
+        const decision = await postWithTimeout(`${API_BASE}/api/risk/score`, event);
         state.event = event;
         state.decision = decision;
         state.usingFallback = false;
+        state.dispute = null; // reset dispute cho transaction moi
         byId('user-status').className = 'status';
         byId('user-status').textContent = 'Đã nhận quyết định từ backend mô phỏng.';
         renderDecision();
@@ -181,14 +197,91 @@
         byId('user-result').innerHTML = '';
         try { await getRiskDecision(key); } catch (error) { mockDecision(key, error); }
       }));
-      document.querySelectorAll('[data-dispute-status]').forEach((button) => button.addEventListener('click', () => {
-        const next = button.dataset.disputeStatus;
-        if (!state.dispute) return;
-        const currentIndex = disputeFlow.indexOf(state.dispute.status);
-        const nextIndex = disputeFlow.indexOf(next);
-        if (nextIndex === currentIndex + 1) state.dispute.status = next;
-        renderDispute();
-      }));
+
+      // ==================== DISPUTE REAL API HANDLERS ====================
+      byId('btn-open-dispute').addEventListener('click', async () => {
+        if (!state.event) return alert('Vui lòng mô phỏng 1 giao dịch ở Tab Người dùng trước!');
+        const statusEl = byId('support-status');
+        statusEl.className = 'status';
+        statusEl.textContent = 'Đang gọi POST /api/disputes...';
+        try {
+          const disputePayload = {
+            transaction_id: state.event.transaction_id,
+            merchant_id: state.event.recipient_id,
+            disputed_amount: state.event.amount,
+            reason: 'Nghi ngờ giao dịch lừa đảo tam giác hoặc chuyển tiền nhầm'
+          };
+          const createdDispute = await postWithTimeout(`${API_BASE}/api/disputes`, disputePayload);
+          state.dispute = createdDispute;
+          statusEl.className = 'status';
+          statusEl.textContent = `Đã mở tranh chấp thành công qua Backend API! Dispute ID: ${createdDispute.dispute_id}`;
+          renderDispute();
+        } catch (err) {
+          statusEl.className = 'fallback';
+          statusEl.textContent = `Lỗi gọi API (${err.message}). Chuyển sang mô phỏng frontend.`;
+          state.dispute.status = 'evidence_requested';
+          state.dispute.dispute_id = `dp_mock_${state.event.transaction_id.slice(-6)}`;
+          renderDispute();
+        }
+      });
+
+      byId('btn-submit-evidence').addEventListener('click', async () => {
+        if (!state.dispute || !state.dispute.dispute_id || state.dispute.dispute_id.includes('chưa')) {
+          return alert('Vui lòng mở tranh chấp trước khi nộp bằng chứng!');
+        }
+        const statusEl = byId('support-status');
+        statusEl.className = 'status';
+        statusEl.textContent = 'Đang nộp bằng chứng qua POST /api/disputes/{id}/evidence...';
+        try {
+          const evidencePayload = {
+            evidence_type: 'invoice',
+            evidence_url: 'https://momo.vn/evidence/receipt_001.jpg',
+            note: 'Hóa đơn xuất kho bán hàng hợp lệ có chữ ký'
+          };
+          const updated = await postWithTimeout(`${API_BASE}/api/disputes/${state.dispute.dispute_id}/evidence`, evidencePayload);
+          state.dispute = updated;
+          statusEl.className = 'status';
+          statusEl.textContent = 'Đã nộp hóa đơn thành công! Trạng thái chuyển sang review_pending.';
+          renderDispute();
+        } catch (err) {
+          statusEl.className = 'fallback';
+          statusEl.textContent = `Lỗi API (${err.message}). Mô phỏng chuyển trạng thái sang review_pending.`;
+          state.dispute.status = 'review_pending';
+          renderDispute();
+        }
+      });
+
+      byId('btn-resolve-release').addEventListener('click', async () => {
+        if (!state.dispute || !state.dispute.dispute_id || state.dispute.dispute_id.includes('chưa')) return alert('Chưa có tranh chấp!');
+        const statusEl = byId('support-status');
+        try {
+          const resolvePayload = { decision: 'release', resolution_note: 'Bằng chứng hóa đơn hợp lệ, giải phóng số tiền tạm giữ cho người bán.' };
+          const resolved = await postWithTimeout(`${API_BASE}/api/disputes/${state.dispute.dispute_id}/resolve`, resolvePayload);
+          state.dispute = resolved;
+          statusEl.textContent = 'Đã giải phóng tiền cho người bán (Released)!';
+          renderDispute();
+        } catch (err) {
+          state.dispute.status = 'released';
+          state.dispute.resolution_note = 'Bằng chứng hợp lệ, giải phóng tiền cho người bán.';
+          renderDispute();
+        }
+      });
+
+      byId('btn-resolve-refund').addEventListener('click', async () => {
+        if (!state.dispute || !state.dispute.dispute_id || state.dispute.dispute_id.includes('chưa')) return alert('Chưa có tranh chấp!');
+        const statusEl = byId('support-status');
+        try {
+          const resolvePayload = { decision: 'refund', resolution_note: 'Xác nhận giao dịch gian lận, hoàn tiền cho nạn nhân.' };
+          const resolved = await postWithTimeout(`${API_BASE}/api/disputes/${state.dispute.dispute_id}/resolve`, resolvePayload);
+          state.dispute = resolved;
+          statusEl.textContent = 'Đã hoàn tiền lại cho nạn nhân (Refunded)!';
+          renderDispute();
+        } catch (err) {
+          state.dispute.status = 'refunded';
+          state.dispute.resolution_note = 'Xác nhận gian lận, hoàn tiền cho nạn nhân.';
+          renderDispute();
+        }
+      });
     </script>
   </body>
 </html>
