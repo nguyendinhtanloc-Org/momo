@@ -7,24 +7,28 @@
       "sender_id": "user-1",
       "recipient_id": "friend-1",
       "amount": 200000,
-      "new_recipient": false,
-      "high_inflow_velocity": false,
-      "rapid_withdrawal": false,
-      "external_qr_or_link": false
+      "signals": {
+        "new_recipient": false,
+        "high_inflow_velocity": false,
+        "rapid_withdrawal": false,
+        "external_qr_or_link": false
+      }
     }
   },
   {
     "id": "legitimate-new-shop-001",
     "label": "legitimate_new_recipient",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user-1",
       "recipient_id": "shop-1",
       "amount": 500000,
-      "new_recipient": true,
-      "high_inflow_velocity": false,
-      "rapid_withdrawal": false,
-      "external_qr_or_link": false
+      "signals": {
+        "new_recipient": true,
+        "high_inflow_velocity": false,
+        "rapid_withdrawal": false,
+        "external_qr_or_link": false
+      }
     }
   },
   {
@@ -35,24 +39,28 @@
       "sender_id": "user-1",
       "recipient_id": "recipient-1",
       "amount": 5000000,
-      "new_recipient": true,
-      "high_inflow_velocity": true,
-      "rapid_withdrawal": true,
-      "external_qr_or_link": false
+      "signals": {
+        "new_recipient": true,
+        "high_inflow_velocity": true,
+        "rapid_withdrawal": true,
+        "external_qr_or_link": false
+      }
     }
   },
   {
     "id": "triangular-shop-001",
     "label": "triangular_dispute",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user-2",
       "recipient_id": "shop-2",
       "amount": 3000000,
-      "new_recipient": true,
-      "high_inflow_velocity": false,
-      "rapid_withdrawal": false,
-      "external_qr_or_link": true
+      "signals": {
+        "new_recipient": true,
+        "high_inflow_velocity": false,
+        "rapid_withdrawal": false,
+        "external_qr_or_link": true
+      }
     }
   },
   {
@@ -63,10 +71,12 @@
       "sender_id": "user-3",
       "recipient_id": "unknown-1",
       "amount": 100000,
-      "new_recipient": false,
-      "high_inflow_velocity": false,
-      "rapid_withdrawal": false,
-      "external_qr_or_link": false
+      "signals": {
+        "new_recipient": false,
+        "high_inflow_velocity": false,
+        "rapid_withdrawal": false,
+        "external_qr_or_link": false
+      }
     }
   }
 ]

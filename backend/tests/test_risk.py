@@ -1,5 +1,20 @@
+import json
+from pathlib import Path
+
 from backend.risk.engine import score_transaction
 from backend.risk.policy import POLICY_VERSION, choose_action, choose_band
+from backend.simulator.schemas import TransactionCreate
+
+
+FIXTURES = Path(__file__).parents[2] / "eval" / "data" / "transactions.json"
+
+
+def test_eval_fixtures_match_current_contract():
+    fixtures = json.loads(FIXTURES.read_text(encoding="utf-8"))
+    for fixture in fixtures:
+        transaction = TransactionCreate.model_validate(fixture["transaction"])
+        score, _ = score_transaction(transaction.signals.model_dump())
+        assert choose_action(score) == fixture["expected_action"]
 
 
 def test_familiar_transaction_is_low_risk():

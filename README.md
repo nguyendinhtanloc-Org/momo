@@ -83,7 +83,7 @@ Ví dụ gọi API bằng macOS/Linux:
 ```bash
 curl -X POST http://localhost:8000/api/risk/score \
   -H 'Content-Type: application/json' \
-  -d '{"sender_id":"user-1","recipient_id":"recipient-1","amount":5000000,"new_recipient":true,"high_inflow_velocity":true,"rapid_withdrawal":true}'
+  -d '{"sender_id":"user-1","recipient_id":"recipient-1","amount":5000000,"signals":{"new_recipient":true,"high_inflow_velocity":true,"rapid_withdrawal":true,"external_qr_or_link":false}}'
 ```
 
 Ví dụ gọi API bằng Windows PowerShell:
