@@ -28,7 +28,7 @@ python3 -m http.server 5173 --directory frontend  # macOS/Linux
 python -m http.server 5173 --directory frontend   # Windows
 ```
 
-Khi backend chạy, frontend gọi simulator và risk API thật. Nếu API lỗi, giao diện quay về mock để demo không bị gián đoạn.
+Khi backend chạy, frontend gọi simulator, risk API và transaction execute API thật. Chỉ giao dịch có status `payment_completed` mới được mở dispute; `cooling_off` và `held_for_review` sẽ bị khóa nút mở dispute. Nếu risk API lỗi, giao diện quay về mock để demo không bị gián đoạn; dispute không dùng mock khi API lỗi.
 
 ## Các scenario
 

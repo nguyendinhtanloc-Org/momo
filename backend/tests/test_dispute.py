@@ -75,6 +75,26 @@ def test_dispute_rejects_unknown_or_incomplete_transactions():
     assert incomplete.status_code == 400
 
 
+def test_dispute_rejects_non_completed_transactions():
+    for policy_action, expected_status in [
+        ("cooling_off", "cooling_off"),
+        ("hold_for_review", "held_for_review"),
+    ]:
+        event = create_payment_event(
+            TransactionCreate(sender_id="user-3", recipient_id="shop-3", amount=100000)
+        )
+        executed = client.post(
+            f"/api/simulator/transactions/{event.transaction_id}/execute",
+            json={"action": "confirm"},
+            params={"policy_action": policy_action},
+        )
+        assert executed.status_code == 200
+        assert executed.json()["status"] == expected_status
+
+        response = client.post("/api/disputes", json=dispute_payload(event.transaction_id))
+        assert response.status_code == 400
+
+
 def test_dispute_rejects_invalid_transitions():
     transaction_id = create_completed_transaction("tx_invalid")
     dispute = client.post("/api/disputes", json=dispute_payload(transaction_id)).json()
