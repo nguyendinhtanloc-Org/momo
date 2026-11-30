@@ -66,11 +66,14 @@
       <h2>CSKH / Resolution Center</h2>
       <p class="muted">Tranh chấp được xử lý ở cấp giao dịch, không khóa toàn bộ người bán.</p>
       <div id="support-result"></div>
+      <div id="support-status" class="status hidden"></div>
       <div id="dispute-actions" class="scenario-list hidden">
-        <button data-dispute-status="dispute_opened">Mở tranh chấp</button>
-        <button data-dispute-status="evidence_requested">Yêu cầu bằng chứng</button>
-        <button data-dispute-status="evidence_received">Đã nhận bằng chứng</button>
-        <button data-dispute-status="review_pending">Chuyển sang review</button>
+        <button data-dispute-action="open">Mở tranh chấp</button>
+        <button data-dispute-action="request_evidence">Yêu cầu bằng chứng</button>
+        <button data-dispute-action="evidence_received">Đã nhận bằng chứng</button>
+        <button data-dispute-action="review_pending">Chuyển sang review</button>
+        <button data-dispute-action="released">Giải phóng tiền</button>
+        <button data-dispute-action="refunded">Hoàn tiền</button>
       </div>
     </section>
 
@@ -119,8 +122,9 @@
           ['risk.decision.created', 'Đã tạo quyết định rủi ro'],
           [`policy.${decision.policy_action}`, `Áp dụng hành động ${decision.policy_action}`]
         ].map(([type, message], index) => `<li><strong>10:00:0${index}</strong> — ${escapeHtml(type)}<br><span class="muted">${escapeHtml(message)}</span></li>`).join('');
-        state.dispute = { dispute_id: `dp_${event.transaction_id}`, transaction_id: event.transaction_id, merchant_id: event.recipient_id, disputed_amount: event.amount, status: 'payment_completed' };
-        renderDispute();
+        state.dispute = null;
+        byId('support-result').innerHTML = `<p class="muted">Giao dịch ${escapeHtml(event.transaction_id)} sẵn sàng mở tranh chấp. Bấm "Mở tranh chấp" để tạo dispute qua API thật.</p>`;
+        byId('dispute-actions').classList.remove('hidden');
       }
 
       function renderDispute() {
@@ -136,16 +140,45 @@
         byId('dispute-actions').classList.remove('hidden');
       }
 
-      async function postWithTimeout(url, body) {
+      async function postWithTimeout(url, body = undefined) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 10000);
         try {
-          const response = await fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal: controller.signal });
+          const options = { method: 'POST', headers: {'Content-Type': 'application/json'}, signal: controller.signal };
+          if (body !== undefined) options.body = JSON.stringify(body);
+          const response = await fetch(url, options);
           if (!response.ok) throw new Error(`API trả lỗi ${response.status}`);
           return response.json();
         } finally {
           clearTimeout(timer);
         }
+      }
+
+      async function createDispute() {
+        if (!state.event) return;
+        state.dispute = await postWithTimeout('http://localhost:8000/api/disputes', {
+          transaction_id: state.event.transaction_id,
+          merchant_id: state.event.recipient_id,
+          disputed_amount: state.event.amount,
+          reason: 'Tranh chấp giao dịch mô phỏng'
+        });
+        renderDispute();
+      }
+
+      async function advanceDispute(action) {
+        if (!state.dispute) return;
+        const base = `http://localhost:8000/api/disputes/${encodeURIComponent(state.dispute.dispute_id)}`;
+        const requests = {
+          request_evidence: [`${base}/request-evidence`],
+          evidence_received: [`${base}/evidence`, { evidence_type: 'invoice', evidence_url: 'demo://evidence', note: 'Bằng chứng mô phỏng' }],
+          review_pending: [`${base}/submit-review`],
+          released: [`${base}/resolve`, { decision: 'release', resolution_note: 'Đã review bằng chứng mô phỏng' }],
+          refunded: [`${base}/resolve`, { decision: 'refund', resolution_note: 'Hoàn tiền mô phỏng sau review' }]
+        };
+        const request = requests[action];
+        if (!request) return;
+        state.dispute = await postWithTimeout(...request);
+        renderDispute();
       }
 
       function mockDecision(key, apiError) {
@@ -164,6 +197,7 @@
         const scenario = getScenario(key);
         const event = await postWithTimeout('http://localhost:8000/api/simulator/transactions', scenario.transaction);
         const decision = await postWithTimeout('http://localhost:8000/api/risk/score', event);
+        await postWithTimeout(`http://localhost:8000/api/simulator/transactions/${encodeURIComponent(event.transaction_id)}/execute?policy_action=${encodeURIComponent(decision.policy_action)}`, { action: 'confirm' });
         state.event = event;
         state.decision = decision;
         state.usingFallback = false;
@@ -181,13 +215,18 @@
         byId('user-result').innerHTML = '';
         try { await getRiskDecision(key); } catch (error) { mockDecision(key, error); }
       }));
-      document.querySelectorAll('[data-dispute-status]').forEach((button) => button.addEventListener('click', () => {
-        const next = button.dataset.disputeStatus;
-        if (!state.dispute) return;
-        const currentIndex = disputeFlow.indexOf(state.dispute.status);
-        const nextIndex = disputeFlow.indexOf(next);
-        if (nextIndex === currentIndex + 1) state.dispute.status = next;
-        renderDispute();
+      document.querySelectorAll('[data-dispute-action]').forEach((button) => button.addEventListener('click', async () => {
+        const action = button.dataset.disputeAction;
+        byId('support-status').className = 'status';
+        byId('support-status').textContent = 'Đang gọi dispute API...';
+        try {
+          if (action === 'open') await createDispute();
+          else await advanceDispute(action);
+          byId('support-status').textContent = 'Đã cập nhật dispute từ backend.';
+        } catch (error) {
+          byId('support-status').className = 'error';
+          byId('support-status').textContent = `Dispute API lỗi (${error.message}). Trạng thái chưa thay đổi.`;
+        }
       }));
     </script>
   </body>
