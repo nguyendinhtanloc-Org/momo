@@ -188,3 +188,13 @@ Hợp đồng production trong tương lai cần bổ sung quyền truy cập, i
 - `POST /api/disputes/{dispute_id}/resolve`: `review_pending` → `released` hoặc `refunded`.
 
 Transaction không tồn tại trả `404`; transaction chưa `payment_completed` và chuyển trạng thái không hợp lệ trả `400`.
+
+Chỉ transaction có status `payment_completed` mới được mở dispute. Policy action được map như sau:
+
+```text
+low_risk        → payment_completed
+review_required → payment_completed
+cooling_off     → cooling_off
+hold_for_review → held_for_review
+cancel          → rejected
+```

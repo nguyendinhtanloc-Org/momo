@@ -80,7 +80,7 @@
     <script src="mock/scenarios.js"></script>
     <script>
       const scenarioData = window.SafePayScenarios;
-      const state = { selected: null, event: null, decision: null, dispute: null, usingFallback: false };
+      const state = { selected: null, event: null, transaction: null, decision: null, dispute: null, usingFallback: false };
       const disputeFlow = ['payment_completed', 'dispute_opened', 'evidence_requested', 'evidence_received', 'review_pending', 'released', 'refunded'];
 
       const byId = (id) => document.getElementById(id);
@@ -123,7 +123,11 @@
           [`policy.${decision.policy_action}`, `Áp dụng hành động ${decision.policy_action}`]
         ].map(([type, message], index) => `<li><strong>10:00:0${index}</strong> — ${escapeHtml(type)}<br><span class="muted">${escapeHtml(message)}</span></li>`).join('');
         state.dispute = null;
-        byId('support-result').innerHTML = `<p class="muted">Giao dịch ${escapeHtml(event.transaction_id)} sẵn sàng mở tranh chấp. Bấm "Mở tranh chấp" để tạo dispute qua API thật.</p>`;
+        const canDispute = state.transaction?.status === 'payment_completed';
+        byId('support-result').innerHTML = canDispute
+          ? `<p class="muted">Giao dịch ${escapeHtml(event.transaction_id)} đã hoàn tất. Có thể mở dispute qua API thật.</p>`
+          : `<p class="error">Chưa thể mở dispute: giao dịch hiện ở trạng thái ${escapeHtml(state.transaction?.status || 'unknown')}.</p>`;
+        document.querySelector('[data-dispute-action="open"]').disabled = !canDispute;
         byId('dispute-actions').classList.remove('hidden');
       }
 
@@ -155,7 +159,9 @@
       }
 
       async function createDispute() {
-        if (!state.event) return;
+        if (!state.event || state.transaction?.status !== 'payment_completed') {
+          throw new Error(`Chưa thể mở dispute: giao dịch hiện ở trạng thái ${state.transaction?.status || 'unknown'}`);
+        }
         state.dispute = await postWithTimeout('http://localhost:8000/api/disputes', {
           transaction_id: state.event.transaction_id,
           merchant_id: state.event.recipient_id,
@@ -197,8 +203,9 @@
         const scenario = getScenario(key);
         const event = await postWithTimeout('http://localhost:8000/api/simulator/transactions', scenario.transaction);
         const decision = await postWithTimeout('http://localhost:8000/api/risk/score', event);
-        await postWithTimeout(`http://localhost:8000/api/simulator/transactions/${encodeURIComponent(event.transaction_id)}/execute?policy_action=${encodeURIComponent(decision.policy_action)}`, { action: 'confirm' });
+        const transaction = await postWithTimeout(`http://localhost:8000/api/simulator/transactions/${encodeURIComponent(event.transaction_id)}/execute?policy_action=${encodeURIComponent(decision.policy_action)}`, { action: 'confirm' });
         state.event = event;
+        state.transaction = transaction;
         state.decision = decision;
         state.usingFallback = false;
         byId('user-status').className = 'status';
