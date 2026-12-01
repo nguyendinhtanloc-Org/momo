@@ -1,7 +1,0 @@
-{
-  "dispute_id": "dp_demo_001",
-  "transaction_id": "tx_demo_001",
-  "merchant_id": "shop_001",
-  "disputed_amount": 5000000,
-  "status": "evidence_requested"
-}

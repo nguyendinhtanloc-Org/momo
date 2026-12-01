@@ -3,190 +3,2123 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MoMo SafePay Guard</title>
+    <title>SafePay Pulse — Bảo vệ giao dịch thông minh</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
     <style>
-      :root { color-scheme: light; font-family: system-ui, sans-serif; }
-      body { max-width: 1100px; margin: 0 auto; padding: 1.5rem; color: #1f2937; background: #f7f8fa; }
-      h1, h2, h3 { margin-top: 0; }
-      nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
-      button { border: 1px solid #cbd5e1; border-radius: 6px; background: white; padding: .55rem .8rem; cursor: pointer; }
-      button:hover, button.active { background: #e8f0ff; border-color: #2563eb; }
-      .tab { display: none; border: 1px solid #e5e7eb; border-radius: 10px; background: white; padding: 1.25rem; box-shadow: 0 2px 8px #0000000d; }
+      :root {
+        color-scheme: light;
+        --canvas: #f4f5f7;
+        --surface: #ffffff;
+        --surface-subtle: #f9fafb;
+        --ink: #111827;
+        --ink-secondary: #4b5563;
+        --ink-muted: #6b7280;
+        --line: #e5e7eb;
+        --line-strong: #d1d5db;
+        --brand: #a50064;
+        --brand-hover: #880052;
+        --brand-tint: #fdf2f8;
+        --brand-border: #fbcfe8;
+        --safe: #059669;
+        --safe-bg: #ecfdf5;
+        --safe-border: #a7f3d0;
+        --warn: #d97706;
+        --warn-bg: #fffbeb;
+        --warn-border: #fde68a;
+        --danger: #dc2626;
+        --danger-bg: #fef2f2;
+        --danger-border: #fecaca;
+        --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      .num { font-variant-numeric: tabular-nums; }
+      .mono { font-family: var(--font-mono); font-size: 0.82em; }
+      .hidden { display: none !important; }
+      .muted { color: var(--ink-muted); }
+
+      /* ==================== PRESENTER / JUDGE TOP BAR ==================== */
+      .demo-bar {
+        background: #18181b;
+        color: #f4f4f5;
+        border-bottom: 1px solid #27272a;
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+      .demo-bar-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0.55rem 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+      }
+      .demo-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .demo-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: -0.01em;
+        color: #fff;
+      }
+      .demo-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ec4899;
+      }
+      .role-seg {
+        display: inline-flex;
+        background: #27272a;
+        padding: 3px;
+        border-radius: 9px;
+        gap: 2px;
+      }
+      .tab-button {
+        border: none;
+        background: transparent;
+        color: #a1a1aa;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.38rem 0.75rem;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+      }
+      .tab-button:hover { color: #fff; }
+      .tab-button.active {
+        background: #ffffff;
+        color: #18181b;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      }
+
+      .demo-right {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+      }
+      .bar-btn {
+        border: 1px solid #3f3f46;
+        background: #27272a;
+        color: #e4e4e7;
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 0.36rem 0.68rem;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .bar-btn:hover { background: #3f3f46; color: #fff; }
+      .bar-btn.accent {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: #fff;
+      }
+      .bar-btn.accent:hover { background: var(--brand-hover); }
+      .bar-select {
+        background: #27272a;
+        color: #e4e4e7;
+        border: 1px solid #3f3f46;
+        border-radius: 7px;
+        padding: 0.34rem 0.55rem;
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      /* Toast Banner */
+      .toast-wrap {
+        max-width: 1200px;
+        margin: 0.65rem auto 0;
+        padding: 0 1rem;
+      }
+      .toast {
+        padding: 0.55rem 0.85rem;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink-secondary);
+      }
+      .toast.fallback { background: var(--warn-bg); border-color: var(--warn-border); color: #92400e; }
+      .toast.error { background: var(--danger-bg); border-color: var(--danger-border); color: #991b1b; }
+
+      /* ==================== WORKSPACE SHELL ==================== */
+      .workspace {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1.25rem 1rem 3rem;
+      }
+      .tab { display: none; }
       .tab.active { display: block; }
-      .scenario-list { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
-      .notice, .fallback { border-radius: 6px; padding: .75rem; background: #fff7ed; color: #9a3412; }
-      .status { border-radius: 6px; padding: .75rem; background: #eff6ff; color: #1d4ed8; }
-      .error { border-radius: 6px; padding: .75rem; background: #fef2f2; color: #b91c1c; }
-      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem; margin: 1rem 0; }
-      .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: .9rem; }
-      .label { color: #64748b; font-size: .85rem; }
-      .value { font-size: 1.15rem; font-weight: 650; }
-      .reason { border-left: 4px solid #f59e0b; margin: .5rem 0; padding: .5rem .75rem; background: #fffbeb; }
-      .timeline { border-left: 2px solid #93c5fd; padding-left: 1rem; }
-      .timeline li { margin: .65rem 0; }
-      .muted { color: #64748b; }
-      .hidden { display: none; }
-      @media (max-width: 430px) { body { padding: 1rem; } button { width: 100%; } .scenario-list { display: grid; } }
+
+      /* ==================== VIEW 1: MOBILE WALLET APP ==================== */
+      .phone-stage {
+        display: flex;
+        justify-content: center;
+      }
+      .phone-device {
+        width: 100%;
+        max-width: 400px;
+        background: var(--surface);
+        border: 1px solid #dcdfe4;
+        border-radius: 32px;
+        box-shadow: 0 20px 50px rgba(17, 24, 39, 0.08), 0 2px 6px rgba(17, 24, 39, 0.04);
+        overflow: hidden;
+        min-height: 670px;
+        display: flex;
+        flex-direction: column;
+      }
+      .ios-statusbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.65rem 1.35rem 0.35rem;
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .ios-icons { display: flex; align-items: center; gap: 5px; }
+      .phone-body {
+        padding: 0.6rem 1.15rem 1.35rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* App Home Header */
+      .user-greeting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.9rem;
+      }
+      .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--brand-tint);
+        color: var(--brand);
+        border: 1px solid var(--brand-border);
+        font-weight: 700;
+        font-size: 0.84rem;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .greeting-meta small {
+        display: block;
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+      }
+      .greeting-meta strong {
+        font-size: 0.94rem;
+        font-weight: 700;
+      }
+      .shield-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0.25rem 0.55rem;
+        border-radius: 999px;
+        background: var(--safe-bg);
+        color: var(--safe);
+        font-size: 0.7rem;
+        font-weight: 600;
+      }
+
+      /* Balance Card */
+      .balance-card {
+        background: #18181b;
+        color: #ffffff;
+        border-radius: 20px;
+        padding: 1.15rem 1.2rem;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 1rem;
+      }
+      .balance-card::after {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(216, 45, 139, 0.38) 0%, rgba(216, 45, 139, 0) 70%);
+        pointer-events: none;
+      }
+      .bal-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.78rem;
+        color: #a1a1aa;
+      }
+      .eye-btn {
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        color: #e4e4e7;
+        border-radius: 6px;
+        padding: 0.2rem 0.5rem;
+        font-size: 0.72rem;
+        font-family: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .bal-amount {
+        font-size: 1.65rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin: 0.35rem 0 0.45rem;
+      }
+      .bal-footnote {
+        font-size: 0.71rem;
+        color: #a1a1aa;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 0.55rem;
+      }
+
+      /* Quick Actions Grid */
+      .action-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+        margin-bottom: 1.2rem;
+      }
+      .action-tile {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 14px;
+        padding: 0.75rem 0.4rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.42rem;
+        cursor: pointer;
+        font-family: inherit;
+        transition: border-color 0.15s ease, transform 0.12s ease;
+      }
+      .action-tile:hover {
+        border-color: var(--brand);
+        transform: translateY(-1px);
+      }
+      .action-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: var(--brand-tint);
+        color: var(--brand);
+        display: grid;
+        place-items: center;
+      }
+      .action-tile span {
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      /* Recent Activity */
+      .sec-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+      }
+      .sec-head h3 {
+        margin: 0;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .sec-head span {
+        font-size: 0.73rem;
+        color: var(--ink-muted);
+      }
+      .tx-list { display: flex; flex-direction: column; }
+      .tx-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+        padding: 0.68rem 0;
+        border-bottom: 1px solid #f3f4f6;
+      }
+      .tx-row:last-child { border-bottom: none; }
+      .tx-left {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-width: 0;
+      }
+      .tx-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #f3f4f6;
+        color: #374151;
+        font-size: 0.74rem;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .tx-title {
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .tx-sub {
+        font-size: 0.73rem;
+        color: var(--ink-muted);
+      }
+      .tx-right { text-align: right; flex-shrink: 0; }
+      .tx-amt { font-size: 0.85rem; font-weight: 700; }
+      .tx-st { font-size: 0.7rem; font-weight: 600; }
+      .st-ok { color: var(--safe); }
+      .st-hold { color: var(--danger); }
+      .st-wait { color: var(--warn); }
+      .st-cancel { color: var(--ink-muted); }
+
+      /* Sub-screen navigation header */
+      .nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        padding-bottom: 0.65rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .back-icon-btn {
+        border: none;
+        background: #f3f4f6;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        color: var(--ink);
+      }
+      .back-icon-btn:hover { background: #e5e7eb; }
+      .nav-title {
+        font-size: 0.94rem;
+        font-weight: 700;
+      }
+      .step-count {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      /* Segmented switch inside phone */
+      .seg-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: #f3f4f6;
+        padding: 3px;
+        border-radius: 10px;
+        margin-bottom: 0.85rem;
+      }
+      .seg-switch button {
+        border: none;
+        background: transparent;
+        padding: 0.45rem;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        cursor: pointer;
+      }
+      .seg-switch button.active {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      }
+
+      .contact-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .contact-btn {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 13px;
+        padding: 0.75rem 0.85rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        text-align: left;
+        font-family: inherit;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .contact-btn:hover {
+        border-color: var(--brand);
+        background: #fffbfd;
+      }
+      .contact-left {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+      .contact-name { font-size: 0.86rem; font-weight: 600; color: var(--ink); display: block; }
+      .contact-acct { font-size: 0.75rem; color: var(--ink-muted); }
+      .mini-badge {
+        font-size: 0.68rem;
+        font-weight: 600;
+        padding: 0.18rem 0.48rem;
+        border-radius: 6px;
+        background: #f3f4f6;
+        color: var(--ink-secondary);
+        white-space: nowrap;
+      }
+      .mini-badge.qr { background: var(--warn-bg); color: #92400e; }
+
+      /* Amount Screen */
+      .payee-banner {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.7rem 0.85rem;
+        background: var(--surface-subtle);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin-bottom: 1rem;
+      }
+      .field-group { margin-bottom: 0.9rem; }
+      .field-group label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        margin-bottom: 0.35rem;
+      }
+      .amount-input-wrap {
+        position: relative;
+      }
+      .amount-input {
+        width: 100%;
+        padding: 0.75rem 2.5rem 0.75rem 0.85rem;
+        font-family: inherit;
+        font-size: 1.25rem;
+        font-weight: 700;
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        color: var(--ink);
+      }
+      .amount-suffix {
+        position: absolute;
+        right: 0.85rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-weight: 700;
+        color: var(--ink-muted);
+      }
+      .text-input, .select-input {
+        width: 100%;
+        padding: 0.65rem 0.8rem;
+        font-family: inherit;
+        font-size: 0.86rem;
+        border: 1px solid var(--line-strong);
+        border-radius: 11px;
+        background: var(--surface);
+        color: var(--ink);
+      }
+      .amount-input:focus, .text-input:focus, .select-input:focus {
+        outline: none;
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px rgba(165, 0, 100, 0.1);
+      }
+      .preset-pills {
+        display: flex;
+        gap: 0.4rem;
+        margin-top: 0.45rem;
+        flex-wrap: wrap;
+      }
+      .preset-pills button {
+        border: 1px solid var(--line);
+        background: var(--surface-subtle);
+        border-radius: 8px;
+        padding: 0.28rem 0.6rem;
+        font-family: inherit;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        cursor: pointer;
+      }
+      .preset-pills button:hover { border-color: var(--brand); color: var(--brand); }
+
+      /* Receipt Card */
+      .receipt-card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 0.85rem 0.95rem;
+        background: var(--surface-subtle);
+        margin-bottom: 0.9rem;
+      }
+      .receipt-amount-hero {
+        text-align: center;
+        padding-bottom: 0.7rem;
+        margin-bottom: 0.6rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .receipt-amount-hero small { font-size: 0.74rem; color: var(--ink-muted); display: block; }
+      .receipt-amount-hero strong { font-size: 1.45rem; font-weight: 800; color: var(--ink); }
+      .kv-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.34rem 0;
+        font-size: 0.82rem;
+      }
+      .kv-row span:first-child { color: var(--ink-muted); }
+      .kv-row span:last-child { font-weight: 600; text-align: right; }
+
+      /* Clean Attachment Card */
+      .attach-card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 0.8rem 0.9rem;
+        background: var(--surface);
+        margin-bottom: 0.9rem;
+      }
+      .attach-head {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 0.45rem;
+      }
+      .file-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+      }
+      .file-label-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.38rem 0.68rem;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+        background: var(--surface-subtle);
+        white-space: nowrap;
+      }
+      .file-name-txt {
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Primary & Secondary App Buttons */
+      .app-btn {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1px solid var(--line-strong);
+        background: var(--surface);
+        color: var(--ink);
+        transition: all 0.15s ease;
+      }
+      .app-btn.primary {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: #fff;
+      }
+      .app-btn.primary:hover { background: var(--brand-hover); }
+      .app-btn.danger {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: #fff;
+      }
+      .app-btn-pair {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 0.55rem;
+        margin-top: auto;
+      }
+
+      /* Analyzing Progress */
+      .check-steps {
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+      .check-steps li {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.68rem 0.85rem;
+        border-radius: 11px;
+        border: 1px solid var(--line);
+        font-size: 0.84rem;
+        color: var(--ink-muted);
+      }
+      .step-indicator {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid var(--line-strong);
+        flex-shrink: 0;
+      }
+      .check-steps li.running {
+        border-color: var(--brand);
+        color: var(--ink);
+        font-weight: 600;
+        background: var(--brand-tint);
+      }
+      .check-steps li.running .step-indicator {
+        border-color: var(--brand);
+        border-top-color: transparent;
+        animation: spin 0.7s linear infinite;
+      }
+      .check-steps li.done {
+        border-color: var(--safe-border);
+        background: var(--safe-bg);
+        color: var(--safe);
+        font-weight: 600;
+      }
+      .check-steps li.done .step-indicator {
+        background: var(--safe);
+        border-color: var(--safe);
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* Safety Interstitial Verdict */
+      .shield-card {
+        border-radius: 16px;
+        padding: 1.05rem;
+        border: 1px solid var(--line);
+        margin-bottom: 0.85rem;
+      }
+      .shield-card.safe { background: var(--safe-bg); border-color: var(--safe-border); }
+      .shield-card.review { background: var(--warn-bg); border-color: var(--warn-border); }
+      .shield-card.danger { background: var(--danger-bg); border-color: var(--danger-border); }
+
+      .shield-icon-wrap {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 0.65rem;
+      }
+      .safe .shield-icon-wrap { background: #d1fae5; color: var(--safe); }
+      .review .shield-icon-wrap { background: #fef3c7; color: var(--warn); }
+      .danger .shield-icon-wrap { background: #fee2e2; color: var(--danger); }
+
+      .shield-title {
+        margin: 0 0 0.3rem;
+        font-size: 1.02rem;
+        font-weight: 800;
+        color: var(--ink);
+      }
+      .shield-desc {
+        font-size: 0.82rem;
+        color: var(--ink-secondary);
+        line-height: 1.45;
+      }
+      .finding-list {
+        list-style: none;
+        padding: 0;
+        margin: 0.75rem 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.42rem;
+      }
+      .finding-list li {
+        background: rgba(255, 255, 255, 0.82);
+        border-radius: 9px;
+        padding: 0.5rem 0.68rem;
+        font-size: 0.8rem;
+        color: var(--ink);
+        line-height: 1.4;
+      }
+      .verdict-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      /* ==================== VIEW 2 & 3: ENTERPRISE CONSOLE ==================== */
+      .console-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .console-header h2 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+      .console-header p { margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--ink-muted); }
+
+      .console-grid {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 1rem;
+        align-items: start;
+      }
+      .surface-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 1.1rem;
+        margin-bottom: 1rem;
+      }
+      .card-title {
+        margin: 0 0 0.75rem;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--ink);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* Risk Gauge */
+      .score-big {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin-bottom: 0.45rem;
+      }
+      .score-big strong { font-size: 2rem; font-weight: 800; line-height: 1; }
+      .meter-track {
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 0.75rem;
+      }
+      .meter-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+      }
+      .status-pill.safe { background: var(--safe-bg); color: var(--safe); }
+      .status-pill.review { background: var(--warn-bg); color: var(--warn); }
+      .status-pill.danger { background: var(--danger-bg); color: var(--danger); }
+
+      /* Signal rows in Risk Console */
+      .signal-item {
+        padding: 0.65rem 0;
+        border-bottom: 1px solid #f3f4f6;
+      }
+      .signal-item:last-child { border-bottom: none; }
+      .signal-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.84rem;
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+      }
+      .weight-tag {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        padding: 0.1rem 0.42rem;
+        border-radius: 5px;
+        background: #fef2f2;
+        color: var(--danger);
+        font-weight: 600;
+      }
+
+      /* Graph Surface */
+      .graph-canvas {
+        background: radial-gradient(#d1d5db 1px, transparent 1px);
+        background-size: 16px 16px;
+        background-color: #fafafa;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.75rem;
+        overflow-x: auto;
+      }
+      .graph-svg { width: 100%; min-width: 540px; height: auto; display: block; }
+
+      /* Side-by-side Diff Table */
+      .diff-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.83rem;
+      }
+      .diff-table th {
+        text-align: left;
+        padding: 0.55rem 0.65rem;
+        background: var(--surface-subtle);
+        color: var(--ink-muted);
+        font-weight: 600;
+        border-bottom: 1px solid var(--line);
+      }
+      .diff-table td {
+        padding: 0.6rem 0.65rem;
+        border-bottom: 1px solid #f3f4f6;
+      }
+      .diff-row-bad { background: #fff5f5; }
+
+      /* Audit Trail */
+      .audit-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .audit-list li {
+        position: relative;
+        padding: 0 0 0.85rem 1.25rem;
+        border-left: 2px solid var(--line);
+        font-size: 0.82rem;
+      }
+      .audit-list li:last-child { border-left-color: transparent; padding-bottom: 0; }
+      .audit-list li::before {
+        content: "";
+        position: absolute;
+        left: -5px;
+        top: 3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--brand);
+      }
+
+      /* CSKH Visual Stepper */
+      .stepper {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.4rem;
+        margin-bottom: 1.1rem;
+      }
+      .step-node {
+        padding: 0.55rem 0.5rem;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: var(--surface-subtle);
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+      }
+      .step-node strong { display: block; font-size: 0.7rem; text-transform: uppercase; margin-bottom: 2px; }
+      .step-node.done {
+        background: var(--safe-bg);
+        border-color: var(--safe-border);
+        color: var(--safe);
+      }
+      .step-node.current {
+        background: var(--brand-tint);
+        border-color: var(--brand);
+        color: var(--brand);
+        font-weight: 600;
+      }
+
+      .next-action-box {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 1rem;
+        background: var(--surface-subtle);
+      }
+      .cskh-btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+      }
+      .cskh-btn {
+        padding: 0.58rem 0.95rem;
+        border-radius: 9px;
+        border: 1px solid var(--line-strong);
+        background: var(--surface);
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .cskh-btn.active-cta {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: #fff;
+      }
+      .cskh-btn.active-cta:hover { background: var(--brand-hover); }
+      .cskh-btn:disabled { display: none; }
+
+      .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: var(--ink-muted);
+        font-size: 0.88rem;
+      }
+
+      @media (max-width: 900px) {
+        .console-grid { grid-template-columns: 1fr; }
+        .stepper { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 430px) {
+        .workspace { padding: 0.5rem 0.4rem 2rem; }
+        .phone-device { border-radius: 22px; min-height: auto; }
+        .demo-bar-inner { padding: 0.5rem 0.65rem; }
+      }
     </style>
   </head>
   <body>
-    <h1>MoMo SafePay Guard</h1>
-    <p class="notice">Bản mẫu dùng dữ liệu mô phỏng. Không xử lý, giữ hoặc hoàn tiền thật.</p>
+    <!-- ==================== THANH ĐIỀU KHIỂN DÀNH CHO DEMO / BGK ==================== -->
+    <header class="demo-bar" aria-label="Thanh điều khiển mô phỏng">
+      <div class="demo-bar-inner">
+        <div class="demo-left">
+          <span class="demo-brand"><span class="demo-dot"></span> SafePay Pulse</span>
+          <nav class="role-seg" aria-label="Chuyển góc nhìn">
+            <button class="tab-button active" data-tab="user" type="button">Ứng dụng Ví</button>
+            <button class="tab-button" data-tab="risk" type="button">Risk Console</button>
+            <button class="tab-button" data-tab="support" type="button">CSKH Workspace</button>
+          </nav>
+        </div>
 
-    <nav aria-label="Các vai trò">
-      <button class="tab-button active" data-tab="user">Người dùng</button>
-      <button class="tab-button" data-tab="risk">Risk Operations</button>
-      <button class="tab-button" data-tab="support">CSKH / Resolution Center</button>
-    </nav>
-
-    <section id="user" class="tab active">
-      <h2>Người dùng</h2>
-      <p class="muted">Chọn một kịch bản để mô phỏng giao dịch trước khi hoàn tất.</p>
-      <div class="scenario-list" aria-label="Kịch bản mô phỏng">
-        <button data-scenario="legitimate">Giao dịch hợp lệ</button>
-        <button data-scenario="newRecipient">Người nhận mới</button>
-        <button data-scenario="mule">Tài khoản trung gian</button>
-        <button data-scenario="triangularDispute">Tranh chấp tam giác</button>
+        <div class="demo-right">
+          <button id="run-golden-demo" class="bar-btn accent" type="button">Chạy demo bảo vệ người dùng</button>
+          <button class="bar-btn" type="button" data-scenario="legitimate">Mẫu giao dịch hợp lệ</button>
+          <select id="more-scenarios-select" class="bar-select" aria-label="Kịch bản kiểm thử khác">
+            <option value="">Kịch bản khác...</option>
+            <option value="newRecipient">Người nhận mới</option>
+            <option value="triangularDispute">QR ngoài luồng (Tạm hoãn)</option>
+            <option value="mule">Tài khoản trung gian</option>
+          </select>
+          <button id="reset-demo-btn" class="bar-btn" type="button">Đặt lại demo</button>
+        </div>
       </div>
-      <div id="user-status" class="status">Chưa có giao dịch nào được mô phỏng.</div>
-      <div id="user-result" class="grid"></div>
-      <div id="user-reasons"></div>
-    </section>
+    </header>
 
-    <section id="risk" class="tab">
-      <h2>Risk Operations</h2>
-      <p class="muted">Theo dõi event, decision, lý do và audit timeline của giao dịch gần nhất.</p>
-      <div id="risk-result"></div>
-      <h3>Audit timeline</h3>
-      <ol id="audit-timeline" class="timeline"><li class="muted">Chưa có event.</li></ol>
-    </section>
+    <div id="toast-wrap" class="toast-wrap hidden">
+      <div id="user-status" class="toast"></div>
+    </div>
 
-    <section id="support" class="tab">
-      <h2>CSKH / Resolution Center</h2>
-      <p class="muted">Tranh chấp được xử lý ở cấp giao dịch, không khóa toàn bộ người bán.</p>
-      <div id="support-result"></div>
-      <div id="support-status" class="status hidden"></div>
-      <div id="dispute-actions" class="scenario-list hidden">
-        <button data-dispute-action="open">Mở tranh chấp</button>
-        <button data-dispute-action="request_evidence">Yêu cầu bằng chứng</button>
-        <button data-dispute-action="evidence_received">Đã nhận bằng chứng</button>
-        <button data-dispute-action="review_pending">Chuyển sang review</button>
-        <button data-dispute-action="released">Giải phóng tiền</button>
-        <button data-dispute-action="refunded">Hoàn tiền</button>
-      </div>
-    </section>
+    <main class="workspace">
+      <!-- ==================== GÓC NHÌN 1: ỨNG DỤNG VÍ KHÁCH HÀNG ==================== -->
+      <section id="user" class="tab active">
+        <div class="phone-stage">
+          <div class="phone-device">
+            <div class="ios-statusbar">
+              <span class="num">09:41</span>
+              <div class="ios-icons" aria-hidden="true">
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.7"/><rect x="4" y="5" width="2.5" height="6" rx="0.7"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.7"/><rect x="12" y="0" width="2.5" height="11" rx="0.7"/></svg>
+                <svg width="20" height="11" viewBox="0 0 22 11" fill="none"><rect x="0.75" y="0.75" width="18" height="9.5" rx="2.5" stroke="currentColor" stroke-width="1.3"/><rect x="2.5" y="2.5" width="13.5" height="6" rx="1.2" fill="currentColor"/><path d="M20.2 3.8v3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+
+            <div class="phone-body">
+              <!-- MÀN HÌNH CHÍNH CỦA VÍ -->
+              <div id="screen-home">
+                <div class="user-greeting">
+                  <div class="user-profile">
+                    <div class="avatar">NL</div>
+                    <div class="greeting-meta">
+                      <small>Xin chào,</small>
+                      <strong>Nguyễn Thị Lan</strong>
+                    </div>
+                  </div>
+                  <span class="shield-chip">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    SafePay Bảo vệ
+                  </span>
+                </div>
+
+                <div class="balance-card" aria-label="Ví SafePay Demo">
+                  <div class="bal-label-row">
+                    <span>Ví SafePay Demo</span>
+                    <button id="toggle-balance-btn" class="eye-btn" type="button">Ẩn số dư</button>
+                  </div>
+                  <div id="wallet-balance" class="bal-amount num">12.500.000 ₫</div>
+                  <div class="bal-footnote">Đây là số dư mô phỏng, không phải tài khoản tiền thật.</div>
+                </div>
+
+                <div class="action-grid">
+                  <button id="start-transfer" class="action-tile" type="button">
+                    <div class="action-icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+                    </div>
+                    <span>Chuyển tiền</span>
+                  </button>
+                  <button id="start-qr-transfer" class="action-tile" type="button">
+                    <div class="action-icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2"/></svg>
+                    </div>
+                    <span>Quét QR mẫu</span>
+                  </button>
+                  <button id="open-risk-shortcut" class="action-tile" type="button">
+                    <div class="action-icon">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </div>
+                    <span> Trung tâm An toàn</span>
+                  </button>
+                </div>
+
+                <div class="sec-head">
+                  <h3>Hoạt động gần đây</h3>
+                  <span>Mô phỏng</span>
+                </div>
+                <div id="recent-list" class="tx-list"></div>
+              </div>
+
+              <!-- BƯỚC 1: NGƯỜI NHẬN -->
+              <div id="screen-recipient" class="hidden">
+                <div class="nav-bar">
+                  <button id="tf-close" class="back-icon-btn" type="button" aria-label="Quay lại">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                  </button>
+                  <span class="nav-title">Người thụ hưởng</span>
+                  <span class="step-count">1 / 3</span>
+                </div>
+
+                <div class="seg-switch">
+                  <button type="button" class="active" data-rec-mode="saved">Danh bạ đã lưu</button>
+                  <button type="button" data-rec-mode="qr">Mã QR nhận được</button>
+                </div>
+
+                <p id="qr-demo-note" class="muted hidden" style="font-size:0.75rem;margin:0 0 0.7rem;background:#f9fafb;padding:0.5rem 0.65rem;border-radius:8px;">
+                  Dữ liệu mã QR mẫu phục vụ trình diễn — không sử dụng camera hay tài khoản thật.
+                </p>
+
+                <div id="recipient-list" class="contact-list"></div>
+              </div>
+
+              <!-- BƯỚC 2: SỐ TIỀN & LỜI NHẮN -->
+              <div id="screen-details" class="hidden" style="flex:1;display:flex;flex-direction:column;">
+                <div class="nav-bar">
+                  <button id="tf-back" class="back-icon-btn" type="button" aria-label="Quay lại">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                  </button>
+                  <span class="nav-title">Nhập số tiền</span>
+                  <span class="step-count">2 / 3</span>
+                </div>
+
+                <div class="payee-banner">
+                  <div id="payee-initials" class="avatar">TH</div>
+                  <div>
+                    <strong id="tf-recipient-name" style="font-size:0.88rem;display:block;">Người nhận</strong>
+                    <span id="tf-recipient-acct" class="muted" style="font-size:0.75rem;">**** 0000</span>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="tf-amount">Số tiền chuyển</label>
+                  <div class="amount-input-wrap">
+                    <input id="tf-amount" class="amount-input num" type="number" min="1000" max="100000000" placeholder="0" />
+                    <span class="amount-suffix">₫</span>
+                  </div>
+                  <div class="preset-pills">
+                    <button type="button" class="num" data-quick-amount="200000">200.000 ₫</button>
+                    <button type="button" class="num" data-quick-amount="2500000">2.500.000 ₫</button>
+                    <button type="button" class="num" data-quick-amount="8000000">8.000.000 ₫</button>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="tf-note">Lời nhắn chuyển tiền</label>
+                  <input id="tf-note" class="text-input" type="text" maxlength="120" placeholder="Nhập nội dung chuyển khoản" />
+                </div>
+
+                <div style="margin-top:auto;">
+                  <button id="tf-review" class="app-btn primary" type="button">Tiếp tục</button>
+                </div>
+              </div>
+
+              <!-- BƯỚC 3: BIÊN LAI XÁC NHẬN & ĐÍNH KÈM CHỨNG TỪ -->
+              <div id="screen-confirm" class="hidden" style="flex:1;display:flex;flex-direction:column;">
+                <div class="nav-bar">
+                  <button id="tf-back-to-details" class="back-icon-btn" type="button" aria-label="Quay lại">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+                  </button>
+                  <span class="nav-title">Xác nhận giao dịch</span>
+                  <span class="step-count">3 / 3</span>
+                </div>
+
+                <div id="tf-summary" class="receipt-card"></div>
+
+                <div class="attach-card">
+                  <div class="attach-head">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    <span>Kiểm tra chéo hóa đơn / hợp đồng (tùy chọn)</span>
+                  </div>
+                  <select id="doc-fixture-select" class="select-input" aria-label="Chọn chứng từ mẫu"></select>
+
+                  <div class="file-row">
+                    <label class="file-label-btn" for="doc-file-input">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      Tải file (≤5MB)
+                    </label>
+                    <input id="doc-file-input" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" class="hidden" />
+                    <span id="doc-file-label" class="file-name-txt">Chưa chọn tệp từ máy</span>
+                  </div>
+
+                  <input id="doc-context-text" class="text-input" type="text" maxlength="240" placeholder="Hoặc dán nội dung tin nhắn người bán gửi..." style="margin-top:0.5rem;font-size:0.8rem;" />
+                </div>
+
+                <div class="app-btn-pair">
+                  <button id="tf-cancel" class="app-btn" type="button">Hủy</button>
+                  <button id="tf-submit" class="app-btn primary" type="button">Xác nhận chuyển</button>
+                </div>
+              </div>
+
+              <!-- MÀN HÌNH ĐANG KIỂM TRA -->
+              <div id="screen-analyzing" class="hidden">
+                <div class="nav-bar">
+                  <span style="width:32px;"></span>
+                  <span class="nav-title">SafePay đang bảo vệ giao dịch</span>
+                  <span style="width:32px;"></span>
+                </div>
+                <ul id="analysis-stages" class="check-steps">
+                  <li><span class="step-indicator"></span><span>Kiểm tra thông tin người thụ hưởng</span></li>
+                  <li><span class="step-indicator"></span><span>Đánh giá ngữ cảnh chuyển khoản</span></li>
+                  <li><span class="step-indicator"></span><span>Đối chiếu chứng từ đính kèm</span></li>
+                  <li><span class="step-indicator"></span><span>Tổng hợp mức độ an toàn</span></li>
+                </ul>
+              </div>
+
+              <!-- MÀN HÌNH KẾT QUẢ BẢO VỆ -->
+              <div id="screen-verdict" class="hidden">
+                <div id="warning-container"></div>
+                <button id="back-to-wallet-btn" class="app-btn" type="button" style="margin-top:0.5rem;">Về trang chủ Ví</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== GÓC NHÌN 2: ENTERPRISE RISK CONSOLE ==================== -->
+      <section id="risk" class="tab">
+        <div class="console-header">
+          <div>
+            <h2>Risk Operations Console</h2>
+            <p>Phân tích liên kết thực thể, đối chiếu chứng từ và giải trình quyết định tự động.</p>
+          </div>
+          <div id="risk-header-meta"></div>
+        </div>
+
+        <div id="risk-empty" class="surface-card empty-state">
+          Chưa có phiên giao dịch nào. Bấm <strong>Chạy demo bảo vệ người dùng</strong> trên thanh công cụ để nạp dữ liệu phân tích.
+        </div>
+
+        <div id="risk-workspace" class="console-grid hidden">
+          <!-- Cột trái: Điểm rủi ro + Tín hiệu + Counterfactual -->
+          <div>
+            <div id="risk-score-panel" class="surface-card"></div>
+            <div id="risk-signals-panel" class="surface-card"></div>
+            <div id="risk-counterfactual" class="surface-card"></div>
+          </div>
+
+          <!-- Cột phải: Đồ thị + Bảng đối chiếu chứng từ + Nhật ký -->
+          <div>
+            <div class="surface-card">
+              <div class="card-title">
+                <span>Sơ đồ liên kết giao dịch</span>
+                <span class="muted" style="font-size:0.75rem;font-weight:500;">Entity Relationship</span>
+              </div>
+              <div id="risk-graph" class="graph-canvas"></div>
+            </div>
+
+            <div id="risk-document-card" class="surface-card hidden"></div>
+
+            <div class="surface-card">
+              <div class="card-title">
+                <span>Nhật ký kiểm toán (Audit Trail)</span>
+              </div>
+              <ul id="audit-timeline" class="audit-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== GÓC NHÌN 3: BÀN LÀM VIỆC CSKH ==================== -->
+      <section id="support" class="tab">
+        <div class="console-header">
+          <div>
+            <h2>Bàn làm việc CSKH &amp; Xử lý Khiếu nại</h2>
+            <p>Hồ sơ tóm tắt tự động cho chuyên viên hỗ trợ và quy trình thẩm định cấp giao dịch.</p>
+          </div>
+        </div>
+
+        <div id="cskh-empty" class="surface-card empty-state">
+          Chưa có hồ sơ giao dịch cần hỗ trợ. Hãy thực hiện một giao dịch bên Ứng dụng Ví trước.
+        </div>
+
+        <div id="cskh-workspace" class="console-grid hidden">
+          <!-- Cột trái: Tóm tắt hồ sơ CSKH -->
+          <div>
+            <div id="cskh-summary" class="surface-card"></div>
+          </div>
+
+          <!-- Cột phải: Stepper 5 bước + Hành động kế tiếp -->
+          <div>
+            <div class="surface-card">
+              <div class="card-title">
+                <span>Tiến trình xử lý khiếu nại</span>
+                <span id="dispute-badge-top"></span>
+              </div>
+
+              <div id="dispute-stepper" class="stepper"></div>
+              <div id="support-result"></div>
+              <div id="support-status" class="toast hidden" style="margin-top:0.75rem;"></div>
+
+              <div id="dispute-actions" class="cskh-btn-row hidden">
+                <button class="cskh-btn" data-dispute-action="open" type="button">Tiếp nhận &amp; Mở hồ sơ khiếu nại</button>
+                <button class="cskh-btn" data-dispute-action="request_evidence" type="button">Gửi yêu cầu bổ sung chứng từ</button>
+                <button class="cskh-btn" data-dispute-action="evidence_received" type="button">Xác nhận khách đã nộp chứng từ</button>
+                <button class="cskh-btn" data-dispute-action="review_pending" type="button">Chuyển bộ phận Thẩm định duyệt</button>
+                <button class="cskh-btn" data-dispute-action="refunded" type="button">Phê duyệt Hoàn tiền cho khách</button>
+                <button class="cskh-btn" data-dispute-action="released" type="button">Giải phóng thanh toán cho đối tác</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
 
     <script src="mock/scenarios.js"></script>
     <script>
+      const API_BASE = window.SAFEPAY_API_BASE
+        || (window.location.port === '8000' ? '' : 'http://127.0.0.1:8000');
+
       const scenarioData = window.SafePayScenarios;
-      const state = { selected: null, event: null, transaction: null, decision: null, dispute: null, usingFallback: false };
-      const disputeFlow = ['payment_completed', 'dispute_opened', 'evidence_requested', 'evidence_received', 'review_pending', 'released', 'refunded'];
+      const recipientData = window.SafePayRecipients;
+      const docFixtureData = window.SafePayDocFixtures;
+      const goldenStory = window.SafePayGoldenPath;
+
+      const PARTY_LABELS = {
+        user_lan: { name: 'Nguyễn Thị Lan', acct: 'Ví SafePay • 8899' },
+        user_001: { name: 'Nguyễn Thị Lan', acct: 'Ví SafePay • 8899' },
+        user_002: { name: 'Trần Minh Quân', acct: 'Ví SafePay • 3310' },
+        friend_001: { name: 'Trần Tuấn Minh', acct: '**** 4567' },
+        friend_minh: { name: 'Trần Tuấn Minh', acct: '**** 4567' },
+        shop_001: { name: 'Cửa hàng Xanh', acct: '**** 8821' },
+        shop_xanh: { name: 'Cửa hàng Xanh', acct: '**** 8821' },
+        shop_002: { name: 'Gia Dụng Nhật Nội Địa', acct: '**** 6092' },
+        recipient_001: { name: 'Lê Hoàng Nam', acct: '**** 9941' },
+        shop_demo: { name: 'Shop Demo', acct: '**** 1234' },
+        qr_verify_account: { name: 'Trung tâm Xác minh TK (Giả mạo)', acct: '**** 1234' },
+        qr_shop_invoice: { name: 'Cửa hàng Xanh (QR)', acct: '**** 8821' }
+      };
+
+      const SIGNAL_LABELS = {
+        NEW_RECIPIENT: {
+          title: 'Người thụ hưởng mới',
+          userCopy: 'Bạn chưa từng giao dịch với chủ tài khoản này trước đây.'
+        },
+        HIGH_INFLOW_VELOCITY: {
+          title: 'Tần suất nhận tiền bất thường',
+          userCopy: 'Tài khoản nhận đang tiếp nhận nhiều khoản chuyển tiền dồn dập trong thời gian ngắn.'
+        },
+        RAPID_WITHDRAWAL: {
+          title: 'Dấu hiệu luân chuyển tiền nhanh',
+          userCopy: 'Tài khoản nhận có lịch sử rút hoặc chuyển tiếp tiền ngay sau khi nhận.'
+        },
+        EXTERNAL_QR_OR_LINK: {
+          title: 'Khởi tạo từ mã QR ngoài luồng',
+          userCopy: 'Giao dịch được quét từ mã QR/đường dẫn gửi qua tin nhắn, dễ bị làm giả.'
+        },
+        DOCUMENT_AMOUNT_MISMATCH: {
+          title: 'Lệch số tiền so với chứng từ',
+          userCopy: 'Số tiền bạn sắp chuyển không khớp với con số ghi trên hóa đơn/chứng từ.'
+        },
+        DOCUMENT_RECIPIENT_MISMATCH: {
+          title: 'Lệch tên đơn vị thụ hưởng',
+          userCopy: 'Tên người nhận trên hợp đồng khác với chủ tài khoản đang nhận tiền.'
+        },
+        URGENT_PAYMENT_LANGUAGE: {
+          title: 'Ngôn ngữ thúc ép khẩn cấp',
+          userCopy: 'Nội dung đính kèm có dấu hiệu hối thúc chuyển gấp hoặc đe dọa khóa tài khoản.'
+        }
+      };
+
+      const POLICY_VI = {
+        low_risk: 'Cho phép thực hiện',
+        cooling_off: 'Tạm hoãn 15 phút (Cooling-off)',
+        review_required: 'Yêu cầu xác minh bổ sung',
+        hold_for_review: 'Tạm giữ chờ thẩm định'
+      };
+
+      const TX_STATUS_VI = {
+        created: 'Đang chờ xác nhận',
+        payment_completed: 'Hoàn tất',
+        cooling_off: 'Đang tạm hoãn 15 phút',
+        held_for_review: 'Đang tạm giữ bảo vệ',
+        rejected: 'Đã hủy giao dịch',
+        refunded: 'Đã hoàn tiền'
+      };
+
+      const DISPUTE_STATUS_VI = {
+        dispute_opened: 'Đã mở hồ sơ khiếu nại',
+        evidence_requested: 'Đang chờ khách bổ sung chứng từ',
+        evidence_received: 'Đã tiếp nhận chứng từ',
+        review_pending: 'Đang thẩm định hồ sơ',
+        released: 'Đã giải phóng thanh toán',
+        refunded: 'Đã hoàn tiền cho khách hàng'
+      };
+
+      const INITIAL_DEMO_BALANCE = 12500000;
+
+      const state = {
+        selected: null,
+        event: null,
+        transaction: null,
+        decision: null,
+        docAnalysis: null,
+        auditEvents: [],
+        dispute: null,
+        usingFallback: false,
+        balanceMasked: false,
+        demoBalance: INITIAL_DEMO_BALANCE,
+        isBusy: false,
+        recentActivity: [
+          { txId: 'tx_init_01', name: 'Trần Tuấn Minh', note: 'Tiền ăn trưa nhóm', amount: 200000, status: 'payment_completed' }
+        ],
+        transfer: {
+          mode: 'saved',
+          recipient: null,
+          amount: 0,
+          note: '',
+          fixtureId: ''
+        }
+      };
+
+      function renderBalance() {
+        byId('wallet-balance').textContent = state.balanceMasked ? '••.•••.••• ₫' : formatVnd(state.demoBalance);
+        byId('toggle-balance-btn').textContent = state.balanceMasked ? 'Hiện số dư' : 'Ẩn số dư';
+      }
+
+      function setDemoBusy(busy) {
+        state.isBusy = busy;
+        byId('run-golden-demo').disabled = busy;
+        byId('more-scenarios-select').disabled = busy;
+        document.querySelectorAll('[data-scenario]').forEach((b) => { b.disabled = busy; });
+      }
 
       const byId = (id) => document.getElementById(id);
-      const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[char]));
+      const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[ch]));
+      const formatVnd = (amount) => `${Number(amount || 0).toLocaleString('vi-VN')} ₫`;
       const getScenario = (key) => scenarioData[key];
+      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      function partyInfo(id) {
+        if (state.transfer.recipient && state.transfer.recipient.id === id) {
+          return { name: state.transfer.recipient.name, acct: state.transfer.recipient.maskedAccount };
+        }
+        return PARTY_LABELS[id] || { name: id || 'Đối tác', acct: '**** 0000' };
+      }
+
+      function shortRef(txId) {
+        const cleaned = String(txId || '').replace(/^tx_/, '').toUpperCase();
+        return `#${cleaned.slice(0, 8) || 'DEMO01'}`;
+      }
+
+      function initialsOf(name) {
+        const parts = String(name || 'SP').trim().split(/\s+/);
+        return parts.length >= 2
+          ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+          : String(name || 'SP').slice(0, 2).toUpperCase();
+      }
+
+      function showToast(message, kind = 'normal') {
+        const wrap = byId('toast-wrap');
+        const box = byId('user-status');
+        if (!message) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        box.className = `toast ${kind === 'normal' ? '' : kind}`.trim();
+        box.textContent = message;
+      }
 
       function showTab(name) {
         document.querySelectorAll('.tab').forEach((tab) => tab.classList.toggle('active', tab.id === name));
-        document.querySelectorAll('.tab-button').forEach((button) => button.classList.toggle('active', button.dataset.tab === name));
+        document.querySelectorAll('.tab-button').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === name));
       }
 
-      function renderReasons(reasons) {
-        if (!reasons.length) return '<p class="muted">Không có tín hiệu rủi ro nổi bật.</p>';
-        return '<h3>Lý do và bằng chứng</h3>' + reasons.map((reason) => `
-          <div class="reason"><strong>${escapeHtml(reason.code)}</strong> (+${escapeHtml(reason.weight)})<br>${escapeHtml(reason.evidence)}</div>
-        `).join('');
+      function showPhoneScreen(screenName) {
+        ['home', 'recipient', 'details', 'confirm', 'analyzing', 'verdict'].forEach((s) => {
+          byId(`screen-${s}`).classList.toggle('hidden', s !== screenName);
+        });
       }
 
-      function renderDecision() {
-        const { event, decision } = state;
-        if (!event || !decision) return;
-        byId('user-result').innerHTML = `
-          <div class="card"><div class="label">Transaction ID</div><div class="value">${escapeHtml(event.transaction_id)}</div></div>
-          <div class="card"><div class="label">Số tiền</div><div class="value">${Number(event.amount).toLocaleString('vi-VN')} đ</div></div>
-          <div class="card"><div class="label">Risk score</div><div class="value">${escapeHtml(decision.risk_score)}</div></div>
-          <div class="card"><div class="label">Risk band</div><div class="value">${escapeHtml(decision.risk_band)}</div></div>
-          <div class="card"><div class="label">Policy action</div><div class="value">${escapeHtml(decision.policy_action)}</div></div>
+      function chooseActionClient(score) {
+        if (score >= 70) return 'hold_for_review';
+        if (score >= 40) return 'review_required';
+        if (score >= 20) return 'cooling_off';
+        return 'low_risk';
+      }
+
+      function buildClientCounterfactuals(totalScore, currentAction, reasons) {
+        return (reasons || []).map((reason) => {
+          const newScore = Math.max(totalScore - Number(reason.weight || 0), 0);
+          const newAction = chooseActionClient(newScore);
+          const label = SIGNAL_LABELS[reason.code]?.title || 'tín hiệu này';
+          return {
+            removed_code: reason.code,
+            new_score: newScore,
+            new_policy_action: newAction,
+            explanation: newAction !== currentAction
+              ? `Nếu loại trừ "${label}" (-${reason.weight} điểm), điểm rủi ro giảm còn ${newScore} → chuyển sang "${POLICY_VI[newAction] || newAction}".`
+              : `Nếu loại trừ "${label}" (-${reason.weight} điểm), điểm giảm còn ${newScore} (vẫn giữ mức "${POLICY_VI[newAction] || newAction}").`
+          };
+        });
+      }
+
+      function computeEffectiveOutcome() {
+        const decision = state.decision;
+        if (!decision) return null;
+        const doc = state.docAnalysis;
+        const score = doc ? doc.combined_risk_score : decision.risk_score;
+        const policyAction = doc ? doc.combined_policy_action : decision.policy_action;
+        const riskBand = doc ? doc.combined_risk_band : decision.risk_band;
+        const allReasons = [...(decision.reasons || []), ...(doc ? doc.reasons || [] : [])];
+        const counterfactuals = buildClientCounterfactuals(score, policyAction, allReasons);
+        const warningLevel =
+          policyAction === 'hold_for_review' || score >= 70
+            ? 'danger'
+            : policyAction === 'review_required' || policyAction === 'cooling_off' || score >= 20
+              ? 'review'
+              : 'safe';
+        return { score, policyAction, riskBand, allReasons, counterfactuals, warningLevel };
+      }
+
+      function renderRecentActivity() {
+        byId('recent-list').innerHTML = state.recentActivity.slice(0, 5).map((item) => {
+          const isRefund = item.status === 'refunded';
+          const isDeducted = item.status === 'payment_completed';
+          const stClass = isDeducted || isRefund
+            ? 'st-ok'
+            : item.status === 'held_for_review'
+              ? 'st-hold'
+              : item.status === 'cooling_off'
+                ? 'st-wait'
+                : 'st-cancel';
+          const amtPrefix = isRefund ? '+' : (isDeducted ? '-' : '');
+          const amtColor = isRefund ? 'color:var(--safe);' : '';
+          return `
+            <div class="tx-row">
+              <div class="tx-left">
+                <div class="tx-avatar">${escapeHtml(initialsOf(item.name))}</div>
+                <div style="min-width:0;">
+                  <div class="tx-title">${escapeHtml(item.name)}</div>
+                  <div class="tx-sub">${escapeHtml(item.note)}</div>
+                </div>
+              </div>
+              <div class="tx-right">
+                <div class="tx-amt num" style="${amtColor}">${amtPrefix}${formatVnd(item.amount)}</div>
+                <div class="tx-st ${stClass}">${escapeHtml(TX_STATUS_VI[item.status] || 'Mô phỏng')}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* ==================== RENDER VIEW 1: USER VERDICT ==================== */
+      function renderUserVerdict(outcome) {
+        const container = byId('warning-container');
+        if (!outcome || !state.event) {
+          container.innerHTML = '';
+          return;
+        }
+        const payee = partyInfo(state.event.recipient_id);
+        const txStatus = state.transaction ? state.transaction.status : 'created';
+        const isPending = !state.usingFallback && txStatus === 'created';
+        const count = outcome.allReasons.length;
+
+        const shieldSvg = outcome.warningLevel === 'safe'
+          ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+          : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+
+        const headline = outcome.warningLevel === 'danger'
+          ? `Khoan chuyển tiền — phát hiện ${count || 1} dấu hiệu bất thường`
+          : outcome.warningLevel === 'review'
+            ? `Khoan chuyển tiền — nên kiểm tra lại ${count || 1} thông tin`
+            : 'Giao dịch đã được kiểm tra an toàn';
+
+        const aiFields = state.docAnalysis?.extracted_fields;
+        const aiProvider = aiFields?.ai_provider || 'rule_fallback';
+        const isRealAi = aiProvider !== 'rule_fallback';
+        const aiSummary = aiFields?.document_summary;
+        const aiAdvice = aiFields?.ai_advisory;
+
+        const desc = aiAdvice || (outcome.warningLevel === 'danger'
+          ? 'Giao dịch có nhiều dấu hiệu trùng khớp với kịch bản mạo danh hoặc chứng từ không hợp lệ. SafePay khuyến nghị bạn dừng chuyển tiền.'
+          : outcome.warningLevel === 'review'
+            ? 'Vui lòng đối chiếu kỹ tên người nhận và hóa đơn gốc trước khi tiếp tục.'
+            : 'Thông tin người thụ hưởng và chứng từ nhất quán.');
+
+        const aiBoxHtml = state.docAnalysis
+          ? `<div style="margin-top:0.7rem;padding:0.6rem 0.72rem;border-radius:10px;background:rgba(255,255,255,0.88);border:1px solid rgba(17,24,39,0.08);font-size:0.78rem;line-height:1.45;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;margin-bottom:0.25rem;">
+                <strong style="color:var(--brand);">Trợ lý AI đọc chứng từ</strong>
+                <span style="font-size:0.68rem;font-weight:700;color:${isRealAi ? 'var(--safe)' : 'var(--warn)'};">${escapeHtml(isRealAi ? 'AI trực tiếp' : 'Quy tắc dự phòng')}</span>
+              </div>
+              <div>${escapeHtml(aiSummary || aiFields?.note || 'Đã hoàn tất đối chiếu chứng từ.')}</div>
+            </div>`
+          : '';
+
+        const findingsHtml = count
+          ? `<ul class="finding-list">${outcome.allReasons.map((r) => {
+              const copy = r.code.startsWith('DOCUMENT_') || r.code === 'URGENT_PAYMENT_LANGUAGE'
+                ? r.evidence
+                : (SIGNAL_LABELS[r.code]?.userCopy || r.evidence);
+              return `<li>${escapeHtml(copy)}</li>`;
+            }).join('')}</ul>`
+          : '';
+
+        const actionsHtml = isPending
+          ? `<div class="verdict-stack">
+              <button id="warn-cancel-btn" class="app-btn ${outcome.warningLevel === 'danger' ? 'danger' : ''}" type="button">Dừng &amp; Hủy giao dịch</button>
+              <button id="warn-confirm-btn" class="app-btn ${outcome.warningLevel === 'safe' ? 'primary' : ''}" type="button">
+                ${outcome.warningLevel === 'danger' ? 'Gửi yêu cầu thẩm định an toàn' : outcome.warningLevel === 'review' ? 'Xác nhận (áp dụng tạm hoãn 15 phút)' : 'Hoàn tất chuyển tiền'}
+              </button>
+              <button id="warn-support-btn" class="app-btn" type="button">Nhờ chuyên viên CSKH kiểm tra</button>
+            </div>`
+          : `<div class="verdict-stack">
+              <div class="receipt-card" style="margin:0;background:#fff;">
+                <div class="kv-row"><span>Trạng thái bảo vệ</span><span style="color:${txStatus === 'held_for_review' ? 'var(--danger)' : txStatus === 'payment_completed' ? 'var(--safe)' : txStatus === 'rejected' ? 'var(--ink-muted)' : 'var(--warn)'};">${escapeHtml(TX_STATUS_VI[txStatus] || txStatus)}</span></div>
+                <div class="kv-row"><span>Số dư mô phỏng còn lại</span><span class="num">${formatVnd(state.demoBalance)}</span></div>
+                <div class="kv-row"><span>Người thụ hưởng</span><span>${escapeHtml(payee.name)}</span></div>
+                <div class="kv-row"><span>Số tiền</span><span class="num">${formatVnd(state.event.amount)}</span></div>
+                <div class="kv-row"><span>Mã tham chiếu</span><span class="mono">${escapeHtml(shortRef(state.event.transaction_id))}</span></div>
+              </div>
+              <button id="warn-support-btn" class="app-btn" type="button">Tra cứu tại trung tâm hỗ trợ CSKH</button>
+            </div>`;
+
+        container.innerHTML = `
+          <div class="shield-card ${outcome.warningLevel}">
+            <div class="shield-icon-wrap">${shieldSvg}</div>
+            <h3 class="shield-title">${escapeHtml(headline)}</h3>
+            <div class="shield-desc">${escapeHtml(desc)}</div>
+            ${aiBoxHtml}
+            ${findingsHtml}
+          </div>
+          ${actionsHtml}
         `;
-        byId('user-reasons').innerHTML = renderReasons(decision.reasons || []);
-        byId('risk-result').innerHTML = `
-          <div class="grid">
-            <div class="card"><div class="label">Event</div><div class="value">payment.created</div></div>
-            <div class="card"><div class="label">Người gửi → người nhận</div><div class="value">${escapeHtml(event.sender_id)} → ${escapeHtml(event.recipient_id)}</div></div>
-            <div class="card"><div class="label">Policy version</div><div class="value">${escapeHtml(decision.policy_version || 'v0.1.0')}</div></div>
-          </div>${renderReasons(decision.reasons || [])}`;
-        byId('audit-timeline').innerHTML = [
-          ['payment.created', 'Đã tạo giao dịch mô phỏng'],
-          ['risk.evaluation.started', 'Bắt đầu phân tích tín hiệu'],
-          ['risk.decision.created', 'Đã tạo quyết định rủi ro'],
-          [`policy.${decision.policy_action}`, `Áp dụng hành động ${decision.policy_action}`]
-        ].map(([type, message], index) => `<li><strong>10:00:0${index}</strong> — ${escapeHtml(type)}<br><span class="muted">${escapeHtml(message)}</span></li>`).join('');
+
+        if (byId('warn-cancel-btn')) byId('warn-cancel-btn').addEventListener('click', () => finalizeTransaction('cancel', outcome.policyAction));
+        if (byId('warn-confirm-btn')) byId('warn-confirm-btn').addEventListener('click', () => finalizeTransaction('confirm', outcome.policyAction));
+        if (byId('warn-support-btn')) byId('warn-support-btn').addEventListener('click', () => showTab('support'));
+      }
+
+      /* ==================== RENDER VIEW 2: RISK CONSOLE ==================== */
+      function renderRiskConsole(outcome) {
+        const { event, decision, docAnalysis, transaction } = state;
+        if (!event || !outcome) return;
+
+        byId('risk-empty').classList.add('hidden');
+        byId('risk-workspace').classList.remove('hidden');
+
+        const sender = partyInfo(event.sender_id);
+        const payee = partyInfo(event.recipient_id);
+        const riskColor = outcome.warningLevel === 'danger' ? '#dc2626' : outcome.warningLevel === 'review' ? '#d97706' : '#059669';
+
+        byId('risk-header-meta').innerHTML = `
+          <span class="status-pill ${outcome.warningLevel}">${escapeHtml(POLICY_VI[outcome.policyAction] || outcome.policyAction)}</span>
+        `;
+
+        byId('risk-score-panel').innerHTML = `
+          <div class="card-title">
+            <span>Điểm đánh giá rủi ro</span>
+            <span class="mono muted">${escapeHtml(shortRef(event.transaction_id))}</span>
+          </div>
+          <div class="score-big num">
+            <strong style="color:${riskColor};">${escapeHtml(outcome.score)}</strong>
+            <span class="muted">/ 100 điểm</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" style="width:${Math.max(outcome.score, 4)}%;background:${riskColor};"></div>
+          </div>
+          <div class="kv-row"><span>Người chuyển</span><span>${escapeHtml(sender.name)}</span></div>
+          <div class="kv-row"><span>Người thụ hưởng</span><span>${escapeHtml(payee.name)} (${escapeHtml(payee.acct)})</span></div>
+          <div class="kv-row"><span>Giá trị giao dịch</span><span class="num">${formatVnd(event.amount)}</span></div>
+          <div class="kv-row"><span>Điểm hành vi / Chứng từ</span><span class="num">${escapeHtml(decision.risk_score)} + ${escapeHtml(docAnalysis ? docAnalysis.document_risk_score : 0)}</span></div>
+          <div class="kv-row"><span>Trạng thái hiện hành</span><span>${escapeHtml(TX_STATUS_VI[transaction?.status] || 'Chờ xử lý')}</span></div>
+        `;
+
+        byId('risk-signals-panel').innerHTML = `
+          <div class="card-title"><span>Tín hiệu rủi ro ghi nhận (${outcome.allReasons.length})</span></div>
+          ${outcome.allReasons.length
+            ? outcome.allReasons.map((r) => `
+                <div class="signal-item">
+                  <div class="signal-top">
+                    <span>${escapeHtml(SIGNAL_LABELS[r.code]?.title || r.code)}</span>
+                    <span class="weight-tag">+${escapeHtml(r.weight)}</span>
+                  </div>
+                  <div class="muted" style="font-size:0.79rem;line-height:1.4;">${escapeHtml(r.evidence)}</div>
+                </div>
+              `).join('')
+            : '<div class="muted" style="font-size:0.83rem;">Không phát hiện tín hiệu rủi ro nào trên giao dịch này.</div>'}
+        `;
+
+        byId('risk-counterfactual').innerHTML = `
+          <div class="card-title"><span>Phân tích giả định (Counterfactual)</span></div>
+          ${outcome.counterfactuals.length
+            ? outcome.counterfactuals.map((c) => `<div style="font-size:0.8rem;color:var(--ink-secondary);padding:0.42rem 0;border-bottom:1px solid #f3f4f6;">${escapeHtml(c.explanation)}</div>`).join('')
+            : '<div class="muted" style="font-size:0.82rem;">Không áp dụng cho giao dịch an toàn tuyệt đối.</div>'}
+        `;
+
+        // Clean Architectural Entity Graph
+        const hasDoc = Boolean(docAnalysis);
+        const docMismatch = hasDoc && (docAnalysis.signals.DOCUMENT_AMOUNT_MISMATCH || docAnalysis.signals.DOCUMENT_RECIPIENT_MISMATCH || docAnalysis.signals.URGENT_PAYMENT_LANGUAGE);
+        const docColor = !hasDoc ? '#9ca3af' : docMismatch ? '#dc2626' : '#059669';
+        const docStatusText = !hasDoc ? 'Không đính kèm chứng từ' : docMismatch ? `Lệch thông tin (+${docAnalysis.document_risk_score} điểm)` : 'Chứng từ khớp lệnh chuyển';
+
+        byId('risk-graph').innerHTML = `
+          <svg class="graph-svg" viewBox="0 0 740 245" role="img" aria-label="Sơ đồ liên kết giao dịch">
+            <defs>
+              <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#6b7280" />
+              </marker>
+            </defs>
+
+            <line x1="185" y1="48" x2="265" y2="48" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arrow-ink)" />
+            <line x1="475" y1="48" x2="545" y2="48" stroke="#9ca3af" stroke-width="1.6" marker-end="url(#arrow-ink)" />
+            <line x1="370" y1="80" x2="370" y2="112" stroke="${docColor}" stroke-width="1.6" stroke-dasharray="${hasDoc ? '0' : '4 3'}" marker-end="url(#arrow-ink)" />
+            <line x1="370" y1="164" x2="370" y2="190" stroke="${riskColor}" stroke-width="1.8" marker-end="url(#arrow-ink)" />
+
+            <!-- Sender -->
+            <rect x="15" y="18" width="170" height="60" rx="10" fill="#ffffff" stroke="#d1d5db" />
+            <text x="29" y="39" font-size="10.5" fill="#6b7280" font-weight="600">CHỦ VÍ CHUYỂN</text>
+            <text x="29" y="58" font-size="12.5" fill="#111827" font-weight="700">${escapeHtml(sender.name)}</text>
+
+            <!-- Transaction -->
+            <rect x="265" y="18" width="210" height="60" rx="10" fill="#ffffff" stroke="#111827" stroke-width="1.4" />
+            <text x="279" y="39" font-size="10.5" fill="#6b7280" font-weight="600">LỆNH CHUYỂN (${escapeHtml(shortRef(event.transaction_id))})</text>
+            <text x="279" y="59" font-size="13" fill="#a50064" font-weight="800">${escapeHtml(formatVnd(event.amount))}</text>
+
+            <!-- Recipient -->
+            <rect x="545" y="18" width="180" height="60" rx="10" fill="#ffffff" stroke="#d1d5db" />
+            <text x="559" y="39" font-size="10.5" fill="#6b7280" font-weight="600">THỤ HƯỞNG (${escapeHtml(payee.acct)})</text>
+            <text x="559" y="58" font-size="12" fill="#111827" font-weight="700">${escapeHtml(payee.name.slice(0, 22))}</text>
+
+            <!-- Document -->
+            <rect x="230" y="114" width="280" height="50" rx="10" fill="#ffffff" stroke="${docColor}" stroke-width="1.5" />
+            <text x="370" y="134" text-anchor="middle" font-size="10.5" fill="#6b7280" font-weight="600">ĐỐI CHIẾU CHỨNG TỪ</text>
+            <text x="370" y="151" text-anchor="middle" font-size="12" fill="${docColor}" font-weight="700">${escapeHtml(docStatusText)}</text>
+
+            <!-- Decision -->
+            <rect x="215" y="192" width="310" height="44" rx="10" fill="${riskColor}" />
+            <text x="370" y="219" text-anchor="middle" font-size="12.5" fill="#ffffff" font-weight="700">QUYẾT ĐỊNH: ${escapeHtml((POLICY_VI[outcome.policyAction] || outcome.policyAction).toUpperCase())} (${escapeHtml(outcome.score)}/100)</text>
+          </svg>
+        `;
+
+        // Side-by-side Document Comparison Table
+        const docCard = byId('risk-document-card');
+        if (docAnalysis) {
+          docCard.classList.remove('hidden');
+          const extAmt = docAnalysis.extracted_fields.extracted_amount;
+          const extRec = docAnalysis.extracted_fields.extracted_recipient;
+          const aiProvider = docAnalysis.extracted_fields.ai_provider || 'rule_fallback';
+          const aiSummary = docAnalysis.extracted_fields.document_summary;
+          const aiNote = docAnalysis.extracted_fields.note;
+          const isRealAi = aiProvider !== 'rule_fallback';
+          const amtBad = docAnalysis.signals.DOCUMENT_AMOUNT_MISMATCH;
+          const recBad = docAnalysis.signals.DOCUMENT_RECIPIENT_MISMATCH;
+          const urgBad = docAnalysis.signals.URGENT_PAYMENT_LANGUAGE;
+
+          docCard.innerHTML = `
+            <div class="card-title">
+              <span>Bảng đối chiếu Lệnh chuyển &amp; Chứng từ</span>
+              <span class="status-pill ${isRealAi ? 'safe' : 'review'}">${escapeHtml(isRealAi ? `AI: ${aiProvider}` : 'Rule Fallback')}</span>
+            </div>
+            ${aiSummary ? `<div style="font-size:0.82rem;color:var(--ink-secondary);background:var(--surface-subtle);padding:0.55rem 0.7rem;border-radius:8px;margin-bottom:0.65rem;"><strong>AI đọc từ chứng từ:</strong> ${escapeHtml(aiSummary)}</div>` : ''}
+            <table class="diff-table">
+              <thead>
+                <tr>
+                  <th>Tiêu chí</th>
+                  <th>Trên lệnh chuyển</th>
+                  <th>Trên chứng từ</th>
+                  <th>Kết luận</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="${amtBad ? 'diff-row-bad' : ''}">
+                  <td>Số tiền</td>
+                  <td class="num"><strong>${formatVnd(event.amount)}</strong></td>
+                  <td class="num">${extAmt ? formatVnd(extAmt) : 'Không ghi nhận'}</td>
+                  <td><span class="status-pill ${amtBad ? 'danger' : 'safe'}">${amtBad ? 'Lệch số tiền' : 'Hợp lệ'}</span></td>
+                </tr>
+                <tr class="${recBad ? 'diff-row-bad' : ''}">
+                  <td>Đơn vị nhận</td>
+                  <td><strong>${escapeHtml(payee.name)}</strong></td>
+                  <td>${escapeHtml(extRec || 'Không ghi nhận')}</td>
+                  <td><span class="status-pill ${recBad ? 'danger' : 'safe'}">${recBad ? 'Khác chủ thể' : 'Nhất quán'}</span></td>
+                </tr>
+                <tr class="${urgBad ? 'diff-row-bad' : ''}">
+                  <td>Ngôn từ giao tiếp</td>
+                  <td>${escapeHtml(state.transfer.note || 'Bình thường')}</td>
+                  <td>${escapeHtml((docAnalysis.extracted_fields.urgent_phrases || []).join(', ') || 'Không có dấu hiệu ép buộc')}</td>
+                  <td><span class="status-pill ${urgBad ? 'danger' : 'safe'}">${urgBad ? 'Thúc ép khẩn' : 'Bình thường'}</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="muted" style="font-size:0.74rem;margin-top:0.55rem;">${escapeHtml(aiNote || '')}</div>
+          `;
+        } else {
+          docCard.classList.add('hidden');
+          docCard.innerHTML = '';
+        }
+
+        // Vietnamese Audit Trail
+        const formatTime = (iso) => {
+          if (!iso) return '09:41:00';
+          const d = new Date(iso);
+          return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleTimeString('vi-VN', { hour12: false });
+        };
+        const auditLabelVi = (ev) => {
+          if (ev.event === 'payment.created') return 'Khởi tạo yêu cầu chuyển khoản trên Ví';
+          if (ev.event === 'risk.evaluation.started') return 'Kích hoạt bộ máy kiểm tra rủi ro thời gian thực';
+          if (ev.event === 'risk.decision.created') return `Hoàn tất chấm điểm hành vi (${ev.decision?.risk_score ?? 0} điểm)`;
+          if (ev.event === 'document.analyzed') return `Đối chiếu tệp chứng từ đính kèm (+${ev.document_risk_score ?? 0} điểm rủi ro)`;
+          if (ev.policy_action) return `Áp dụng chính sách bảo vệ: ${POLICY_VI[ev.policy_action] || ev.policy_action}`;
+          return 'Ghi nhận nhật ký hệ thống';
+        };
+
+        const timelineRows = state.auditEvents.length
+          ? state.auditEvents.map((ev) => [formatTime(ev.created_at), auditLabelVi(ev)])
+          : [
+              ['09:41:01', 'Khởi tạo yêu cầu chuyển khoản trên Ví'],
+              ['09:41:02', `Đánh giá rủi ro tổng hợp (${outcome.score}/100 điểm)`],
+              ['09:41:03', `Áp dụng chính sách: ${POLICY_VI[outcome.policyAction] || outcome.policyAction}`]
+            ];
+
+        byId('audit-timeline').innerHTML = timelineRows
+          .map(([time, text]) => `<li><strong class="num">${escapeHtml(time)}</strong> — ${escapeHtml(text)}</li>`)
+          .join('');
+      }
+
+      /* ==================== RENDER VIEW 3: CSKH WORKSPACE ==================== */
+      function updateDisputeStepperAndButtons() {
+        const canDispute = state.transaction?.status === 'payment_completed' && !state.usingFallback;
+        const st = state.dispute?.status || null;
+        const order = ['dispute_opened', 'evidence_requested', 'evidence_received', 'review_pending', 'resolved'];
+        const currentIdx = !st ? -1 : (st === 'released' || st === 'refunded') ? 4 : order.indexOf(st);
+
+        const stepsMeta = [
+          ['Bước 1', 'Mở hồ sơ'],
+          ['Bước 2', 'Yêu cầu chứng từ'],
+          ['Bước 3', 'Nhận chứng từ'],
+          ['Bước 4', 'Thẩm định'],
+          ['Bước 5', st === 'refunded' ? 'Đã hoàn tiền' : st === 'released' ? 'Đã giải phóng' : 'Phán quyết']
+        ];
+
+        byId('dispute-stepper').innerHTML = stepsMeta.map(([stepNum, title], idx) => {
+          const cls = currentIdx > idx || (currentIdx === 4 && idx === 4)
+            ? 'done'
+            : (canDispute && currentIdx + 1 === idx)
+              ? 'current'
+              : '';
+          return `<div class="step-node ${cls}"><strong>${escapeHtml(stepNum)}</strong>${escapeHtml(title)}</div>`;
+        }).join('');
+
+        byId('dispute-badge-top').innerHTML = st
+          ? `<span class="status-pill ${st === 'refunded' || st === 'released' ? 'safe' : 'review'}">${escapeHtml(DISPUTE_STATUS_VI[st] || st)}</span>`
+          : '';
+
+        const allowed = {
+          open: canDispute && !st,
+          request_evidence: canDispute && st === 'dispute_opened',
+          evidence_received: canDispute && st === 'evidence_requested',
+          review_pending: canDispute && st === 'evidence_received',
+          released: canDispute && st === 'review_pending',
+          refunded: canDispute && st === 'review_pending'
+        };
+
+        document.querySelectorAll('[data-dispute-action]').forEach((btn) => {
+          const act = btn.dataset.disputeAction;
+          btn.disabled = !allowed[act];
+          btn.classList.toggle('active-cta', Boolean(allowed[act] && act !== 'released'));
+        });
+      }
+
+      function renderCskhWorkspace(outcome) {
+        const { event, transaction } = state;
+        if (!event || !outcome) return;
+
+        byId('cskh-empty').classList.add('hidden');
+        byId('cskh-workspace').classList.remove('hidden');
+
+        const sender = partyInfo(event.sender_id);
+        const payee = partyInfo(event.recipient_id);
+
+        const recs = outcome.warningLevel === 'danger'
+          ? ['Giữ nguyên trạng thái phong tỏa tạm thời', 'Liên hệ chủ ví xác nhận qua tổng đài', 'Không giải phóng tiền khi chứng từ lệch']
+          : outcome.warningLevel === 'review'
+            ? ['Đề nghị khách hàng cung cấp hóa đơn gốc', 'Đối chiếu tên chủ tài khoản nhận']
+            : ['Giao dịch hợp lệ — hỗ trợ mở tra soát nếu khách báo nhầm lẫn sau thanh toán'];
+
+        byId('cskh-summary').innerHTML = `
+          <div class="card-title">
+            <span>Tóm tắt hồ sơ khách hàng</span>
+            <span class="mono muted">${escapeHtml(shortRef(event.transaction_id))}</span>
+          </div>
+          <div class="kv-row"><span>Khách hàng</span><span>${escapeHtml(sender.name)}</span></div>
+          <div class="kv-row"><span>Bên nhận</span><span>${escapeHtml(payee.name)}</span></div>
+          <div class="kv-row"><span>Số tiền</span><span class="num">${formatVnd(event.amount)}</span></div>
+          <div class="kv-row"><span>Trạng thái giao dịch</span><span>${escapeHtml(TX_STATUS_VI[transaction?.status] || 'Chưa hoàn tất')}</span></div>
+          <div class="kv-row"><span>Mức đánh giá hệ thống</span><span>${escapeHtml(POLICY_VI[outcome.policyAction] || outcome.policyAction)}</span></div>
+          <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid var(--line);">
+            <strong style="font-size:0.8rem;display:block;margin-bottom:0.45rem;">Khuyến nghị nghiệp vụ (tham khảo):</strong>
+            ${recs.map((r) => `<div style="font-size:0.8rem;color:var(--ink-secondary);margin-bottom:0.3rem;">• ${escapeHtml(r)}</div>`).join('')}
+          </div>
+        `;
+
         state.dispute = null;
+        byId('support-status').classList.add('hidden');
         const canDispute = state.transaction?.status === 'payment_completed';
         byId('support-result').innerHTML = canDispute && !state.usingFallback
-          ? `<p class="muted">Giao dịch ${escapeHtml(event.transaction_id)} đã hoàn tất. Có thể mở dispute qua API thật.</p>`
-          : `<p class="error">Chưa thể mở dispute: ${state.usingFallback ? 'đang hiển thị fallback, chưa có transaction backend.' : `giao dịch hiện ở trạng thái ${escapeHtml(state.transaction?.status || 'unknown')}`}</p>`;
-        document.querySelectorAll('[data-dispute-action]').forEach((button) => {
-          button.disabled = !canDispute || state.usingFallback;
-        });
+          ? `<div class="next-action-box">
+              <strong style="font-size:0.86rem;">Giao dịch đã hoàn tất thanh toán</strong>
+              <p class="muted" style="margin:0.3rem 0 0;font-size:0.82rem;">Nếu khách hàng phản ánh sự cố sau khi chuyển tiền, chuyên viên có thể khởi tạo quy trình tra soát &amp; hoàn tiền cấp giao dịch bên dưới (không khóa toàn bộ tài khoản người bán).</p>
+            </div>`
+          : `<div class="next-action-box" style="background:var(--surface);">
+              <strong style="font-size:0.86rem;">Chưa thể mở dispute hoàn tiền sau giao dịch</strong>
+              <p class="muted" style="margin:0.3rem 0 0;font-size:0.82rem;">
+                ${state.usingFallback
+                  ? 'Hệ thống đang ở chế độ trình diễn ngoại tuyến nên khóa thao tác nghiệp vụ.'
+                  : `Giao dịch hiện ở trạng thái "${escapeHtml(TX_STATUS_VI[state.transaction?.status] || 'chưa hoàn tất')}" — tiền chưa rời khỏi ví khách hàng nên đã được bảo vệ ngay từ đầu. (Chọn "Mẫu giao dịch hợp lệ" trên thanh công cụ nếu muốn thử quy trình khiếu nại sau thanh toán).`}
+              </p>
+            </div>`;
+        updateDisputeStepperAndButtons();
         byId('dispute-actions').classList.remove('hidden');
       }
 
       function renderDispute() {
         const dispute = state.dispute;
         if (!dispute) return;
-        byId('support-result').innerHTML = `<div class="grid">
-          <div class="card"><div class="label">Dispute ID</div><div class="value">${escapeHtml(dispute.dispute_id)}</div></div>
-          <div class="card"><div class="label">Transaction ID</div><div class="value">${escapeHtml(dispute.transaction_id)}</div></div>
-          <div class="card"><div class="label">Merchant</div><div class="value">${escapeHtml(dispute.merchant_id)}</div></div>
-          <div class="card"><div class="label">Số tiền tranh chấp</div><div class="value">${Number(dispute.disputed_amount).toLocaleString('vi-VN')} đ</div></div>
-          <div class="card"><div class="label">Trạng thái</div><div class="value">${escapeHtml(dispute.status)}</div></div>
-        </div><p class="notice">Đây là luồng mô phỏng. Không có tiền thật bị giữ hoặc hoàn; không khóa toàn bộ người bán.</p>`;
-        byId('dispute-actions').classList.remove('hidden');
+        const payee = partyInfo(dispute.merchant_id);
+        byId('support-result').innerHTML = `
+          <div class="next-action-box">
+            <div class="kv-row"><span>Mã hồ sơ khiếu nại</span><span class="mono">${escapeHtml(dispute.dispute_id.toUpperCase())}</span></div>
+            <div class="kv-row"><span>Đối tác liên quan</span><span>${escapeHtml(payee.name)}</span></div>
+            <div class="kv-row"><span>Số tiền tra soát</span><span class="num">${formatVnd(dispute.disputed_amount)}</span></div>
+            <div class="kv-row"><span>Bước hiện tại</span><span>${escapeHtml(DISPUTE_STATUS_VI[dispute.status] || dispute.status)}</span></div>
+          </div>
+        `;
+        updateDisputeStepperAndButtons();
       }
 
+      function renderDecision() {
+        const outcome = computeEffectiveOutcome();
+        if (!outcome || !state.event) return;
+        renderUserVerdict(outcome);
+        showPhoneScreen('verdict');
+        renderRiskConsole(outcome);
+        renderCskhWorkspace(outcome);
+      }
+
+      /* ==================== API & FLOW HANDLERS ==================== */
       async function postWithTimeout(url, body = undefined) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 10000);
         try {
-          const options = { method: 'POST', headers: {'Content-Type': 'application/json'}, signal: controller.signal };
+          const options = { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal };
           if (body !== undefined) options.body = JSON.stringify(body);
           const response = await fetch(url, options);
-          if (!response.ok) throw new Error(`API trả lỗi ${response.status}`);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
           return response.json();
         } finally {
           clearTimeout(timer);
         }
       }
 
+      async function postFormWithTimeout(url, formData) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 45000);
+        try {
+          const response = await fetch(url, { method: 'POST', body: formData, signal: controller.signal });
+          if (!response.ok) {
+            const errBody = await response.json().catch(() => ({}));
+            const err = new Error(errBody.detail || `HTTP ${response.status}`);
+            if (response.status >= 400 && response.status < 500) err.isClientError = true;
+            throw err;
+          }
+          return response.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchAuditSafe(transactionId) {
+        try {
+          const res = await fetch(`${API_BASE}/api/audit/${encodeURIComponent(transactionId)}`);
+          if (!res.ok) return [];
+          const data = await res.json();
+          return data.events || [];
+        } catch {
+          return [];
+        }
+      }
+
       async function createDispute() {
         if (!state.event || state.transaction?.status !== 'payment_completed') {
-          throw new Error(`Chưa thể mở dispute: giao dịch hiện ở trạng thái ${state.transaction?.status || 'unknown'}`);
+          throw new Error('Chưa thể mở dispute cho giao dịch chưa hoàn tất.');
         }
-        state.dispute = await postWithTimeout('http://localhost:8000/api/disputes', {
+        state.dispute = await postWithTimeout(`${API_BASE}/api/disputes`, {
           transaction_id: state.event.transaction_id,
           merchant_id: state.event.recipient_id,
           disputed_amount: state.event.amount,
-          reason: 'Tranh chấp giao dịch mô phỏng'
+          reason: 'Khách hàng yêu cầu tra soát giao dịch'
         });
         renderDispute();
       }
 
       async function advanceDispute(action) {
-        if (!state.dispute) return;
-        const base = `http://localhost:8000/api/disputes/${encodeURIComponent(state.dispute.dispute_id)}`;
+        if (!state.dispute) throw new Error('Vui lòng mở hồ sơ trước.');
+        const base = `${API_BASE}/api/disputes/${encodeURIComponent(state.dispute.dispute_id)}`;
         const requests = {
           request_evidence: [`${base}/request-evidence`],
-          evidence_received: [`${base}/evidence`, { evidence_type: 'invoice', evidence_url: 'demo://evidence', note: 'Bằng chứng mô phỏng' }],
+          evidence_received: [`${base}/evidence`, { evidence_type: 'invoice', evidence_url: 'demo://evidence', note: 'Khách hàng bổ sung ảnh chụp hóa đơn' }],
           review_pending: [`${base}/submit-review`],
-          released: [`${base}/resolve`, { decision: 'release', resolution_note: 'Đã review bằng chứng mô phỏng' }],
-          refunded: [`${base}/resolve`, { decision: 'refund', resolution_note: 'Hoàn tiền mô phỏng sau review' }]
+          released: [`${base}/resolve`, { decision: 'release', resolution_note: 'Đối tác cung cấp đủ chứng từ hợp lệ' }],
+          refunded: [`${base}/resolve`, { decision: 'refund', resolution_note: 'Hoàn tiền bảo vệ khách hàng sau thẩm định' }]
         };
         const request = requests[action];
         if (!request) return;
         state.dispute = await postWithTimeout(...request);
+        if (state.dispute.status === 'refunded') {
+          state.demoBalance = Math.min(INITIAL_DEMO_BALANCE, state.demoBalance + Number(state.dispute.disputed_amount || 0));
+          const existing = state.recentActivity.find((item) => item.txId === state.dispute.transaction_id);
+          if (existing) existing.status = 'refunded';
+          renderBalance();
+          renderRecentActivity();
+        }
         renderDispute();
+      }
+
+      async function animateStages() {
+        const items = Array.from(document.querySelectorAll('#analysis-stages li'));
+        items.forEach((el) => { el.className = ''; });
+        for (let i = 0; i < items.length; i += 1) {
+          items[i].classList.add('running');
+          await sleep(210);
+          items[i].classList.remove('running');
+          items[i].classList.add('done');
+        }
+      }
+
+      async function finalizeTransaction(action, policyAction) {
+        if (!state.event || state.usingFallback) return;
+        try {
+          const event = state.event;
+          const transaction = await postWithTimeout(
+            `${API_BASE}/api/simulator/transactions/${encodeURIComponent(event.transaction_id)}/execute?policy_action=${encodeURIComponent(policyAction)}`,
+            { action }
+          );
+          state.transaction = transaction;
+          if (transaction.status === 'payment_completed') {
+            state.demoBalance = Math.max(0, state.demoBalance - Number(event.amount || 0));
+            renderBalance();
+          }
+          state.auditEvents = await fetchAuditSafe(event.transaction_id);
+          const payee = partyInfo(event.recipient_id);
+          state.recentActivity.unshift({
+            txId: event.transaction_id,
+            name: payee.name,
+            note: state.transfer.note || 'Chuyển khoản',
+            amount: event.amount,
+            status: transaction.status
+          });
+          renderRecentActivity();
+          showToast('', 'normal');
+          renderDecision();
+        } catch (error) {
+          showToast(`Không thể xử lý giao dịch: ${error.message}`, 'error');
+        }
+      }
+
+      async function getRiskDecision(key) {
+        const scenario = getScenario(key);
+        showTab('user');
+        showPhoneScreen('analyzing');
+        showToast('', 'normal');
+        const anim = animateStages();
+        const event = await postWithTimeout(`${API_BASE}/api/simulator/transactions`, scenario.transaction);
+        const decision = await postWithTimeout(`${API_BASE}/api/risk/score`, event);
+        const transaction = await postWithTimeout(
+          `${API_BASE}/api/simulator/transactions/${encodeURIComponent(event.transaction_id)}/execute?policy_action=${encodeURIComponent(decision.policy_action)}`,
+          { action: 'confirm' }
+        );
+        await anim;
+        state.event = event;
+        state.transaction = transaction;
+        if (transaction.status === 'payment_completed') {
+          state.demoBalance = Math.max(0, state.demoBalance - Number(event.amount || 0));
+          renderBalance();
+        }
+        state.decision = decision;
+        state.docAnalysis = null;
+        state.auditEvents = await fetchAuditSafe(event.transaction_id);
+        state.usingFallback = false;
+        const payee = partyInfo(event.recipient_id);
+        state.recentActivity.unshift({
+          txId: event.transaction_id,
+          name: payee.name,
+          note: scenario.name,
+          amount: event.amount,
+          status: transaction.status
+        });
+        renderRecentActivity();
+        renderDecision();
       }
 
       function mockDecision(key, apiError) {
@@ -194,51 +2127,364 @@
         state.event = { ...scenario.transaction, event: 'payment.created', transaction_id: scenario.decision.transaction_id, created_at: new Date().toISOString() };
         state.transaction = null;
         state.dispute = null;
+        state.docAnalysis = null;
+        state.auditEvents = [];
         state.decision = scenario.decision;
         state.usingFallback = true;
-        byId('user-status').className = 'fallback';
-        byId('user-status').textContent = apiError
-          ? `API lỗi (${apiError.message}). Đang hiển thị dữ liệu mô phỏng thay thế, backend chưa kết nối hoặc trả lỗi.`
-          : 'Đang hiển thị kết quả mô phỏng để frontend có thể chạy độc lập.';
+        showToast(`Đang hiển thị chế độ trình diễn ngoại tuyến (${apiError?.message || 'chưa kết nối máy chủ'}).`, 'fallback');
         renderDecision();
       }
 
-      async function getRiskDecision(key) {
-        const scenario = getScenario(key);
-        const event = await postWithTimeout('http://localhost:8000/api/simulator/transactions', scenario.transaction);
-        const decision = await postWithTimeout('http://localhost:8000/api/risk/score', event);
-        const transaction = await postWithTimeout(`http://localhost:8000/api/simulator/transactions/${encodeURIComponent(event.transaction_id)}/execute?policy_action=${encodeURIComponent(decision.policy_action)}`, { action: 'confirm' });
-        state.event = event;
-        state.transaction = transaction;
-        state.decision = decision;
-        state.usingFallback = false;
-        byId('user-status').className = 'status';
-        byId('user-status').textContent = 'Đã nhận quyết định từ backend mô phỏng.';
-        renderDecision();
-      }
+      async function runTransferAnalysis(autoExecute = false) {
+        const rec = state.transfer.recipient;
+        const payload = {
+          sender_id: 'user_lan',
+          recipient_id: rec.id,
+          amount: state.transfer.amount,
+          signals: rec.signals
+        };
 
-      document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => showTab(button.dataset.tab)));
-      document.querySelectorAll('[data-scenario]').forEach((button) => button.addEventListener('click', async () => {
-        const key = button.dataset.scenario;
-        state.selected = key;
-        byId('user-status').className = 'status';
-        byId('user-status').textContent = 'Đang phân tích giao dịch...';
-        byId('user-result').innerHTML = '';
-        try { await getRiskDecision(key); } catch (error) { mockDecision(key, error); }
-      }));
-      document.querySelectorAll('[data-dispute-action]').forEach((button) => button.addEventListener('click', async () => {
-        const action = button.dataset.disputeAction;
-        byId('support-status').className = 'status';
-        byId('support-status').textContent = 'Đang gọi dispute API...';
+        showPhoneScreen('analyzing');
+        showToast('', 'normal');
+        const anim = animateStages();
+
         try {
-          if (action === 'open') await createDispute();
-          else await advanceDispute(action);
-          byId('support-status').textContent = 'Đã cập nhật dispute từ backend.';
+          const event = await postWithTimeout(`${API_BASE}/api/simulator/transactions`, payload);
+          const decision = await postWithTimeout(`${API_BASE}/api/risk/score`, event);
+
+          let docAnalysis = null;
+          const fileInput = byId('doc-file-input');
+          const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+          const contextText = byId('doc-context-text').value.trim();
+
+          if (file || state.transfer.fixtureId || contextText) {
+            const fd = new FormData();
+            fd.append('transaction_id', event.transaction_id);
+            fd.append('expected_amount', String(state.transfer.amount));
+            fd.append('expected_recipient', rec.name);
+            fd.append('base_risk_score', String(decision.risk_score));
+            fd.append('base_reasons_json', JSON.stringify(decision.reasons || []));
+            fd.append('context_text', contextText);
+            if (file) {
+              if (file.size > 5 * 1024 * 1024) {
+                const sizeErr = new Error('Tệp đính kèm vượt quá giới hạn 5 MB.');
+                sizeErr.isClientError = true;
+                throw sizeErr;
+              }
+              fd.append('document_type', file.name.toLowerCase().endsWith('.pdf') ? 'contract' : 'bill');
+              fd.append('file', file);
+            } else if (state.transfer.fixtureId) {
+              const fx = docFixtureData.find((f) => f.id === state.transfer.fixtureId);
+              fd.append('document_type', fx ? fx.documentType : 'bill');
+              fd.append('fixture_id', state.transfer.fixtureId);
+            } else {
+              fd.append('document_type', 'message');
+            }
+            docAnalysis = await postFormWithTimeout(`${API_BASE}/api/documents/analyze`, fd);
+          }
+
+          await anim;
+          state.event = event;
+          state.decision = decision;
+          state.docAnalysis = docAnalysis;
+          state.usingFallback = false;
+
+          const effectiveAction = docAnalysis ? docAnalysis.combined_policy_action : decision.policy_action;
+          if (autoExecute) {
+            state.transaction = await postWithTimeout(
+              `${API_BASE}/api/simulator/transactions/${encodeURIComponent(event.transaction_id)}/execute?policy_action=${encodeURIComponent(effectiveAction)}`,
+              { action: 'confirm' }
+            );
+            if (state.transaction.status === 'payment_completed') {
+              state.demoBalance = Math.max(0, state.demoBalance - Number(event.amount || 0));
+              renderBalance();
+            }
+            state.recentActivity.unshift({ txId: event.transaction_id, name: rec.name, note: state.transfer.note, amount: state.transfer.amount, status: state.transaction.status });
+            renderRecentActivity();
+          } else {
+            state.transaction = { ...event, status: 'created' };
+          }
+
+          state.auditEvents = await fetchAuditSafe(event.transaction_id);
+          renderDecision();
         } catch (error) {
-          byId('support-status').className = 'error';
-          byId('support-status').textContent = `Dispute API lỗi (${error.message}). Trạng thái chưa thay đổi.`;
+          await anim;
+          if (error && error.isClientError) {
+            showPhoneScreen('confirm');
+            showToast(error.message, 'error');
+            return;
+          }
+          const score = Math.min(
+            (rec.signals.new_recipient ? 18 : 0)
+            + (rec.signals.high_inflow_velocity ? 28 : 0)
+            + (rec.signals.external_qr_or_link ? 16 : 0)
+            + (state.transfer.fixtureId && state.transfer.fixtureId !== 'clean_invoice' ? 24 : 0),
+            100
+          );
+          state.event = { ...payload, event: 'payment.created', transaction_id: `tx_demo_${Date.now().toString().slice(-5)}`, created_at: new Date().toISOString() };
+          state.transaction = null;
+          state.dispute = null;
+          state.docAnalysis = null;
+          state.auditEvents = [];
+          state.usingFallback = true;
+          state.decision = {
+            transaction_id: state.event.transaction_id,
+            risk_score: score,
+            risk_band: score >= 70 ? 'high_risk' : score >= 40 ? 'review_required' : 'low_risk',
+            policy_action: chooseActionClient(score),
+            reasons: [
+              ...(rec.signals.new_recipient ? [{ code: 'NEW_RECIPIENT', weight: 18, evidence: 'Người nhận chưa từng giao dịch' }] : []),
+              ...(rec.signals.external_qr_or_link ? [{ code: 'EXTERNAL_QR_OR_LINK', weight: 16, evidence: 'Khởi tạo từ mã QR ngoài luồng' }] : []),
+              ...(state.transfer.fixtureId === 'qr_verify_fake' ? [{ code: 'DOCUMENT_AMOUNT_MISMATCH', weight: 24, evidence: 'Số tiền trên chứng từ không khớp' }] : [])
+            ],
+            policy_version: 'v0.1.0',
+            prototype: true
+          };
+          showToast('Đang hiển thị chế độ ngoại tuyến an toàn (chưa kết nối máy chủ).', 'fallback');
+          renderDecision();
         }
-      }));
+      }
+
+      function renderRecipients(mode) {
+        state.transfer.mode = mode;
+        document.querySelectorAll('[data-rec-mode]').forEach((b) => b.classList.toggle('active', b.dataset.recMode === mode));
+        byId('qr-demo-note').classList.toggle('hidden', mode !== 'qr');
+        const list = mode === 'qr' ? recipientData.qrFixtures : recipientData.saved;
+        byId('recipient-list').innerHTML = list.map((rec) => `
+          <button type="button" class="contact-btn" data-rec-id="${escapeHtml(rec.id)}">
+            <div class="contact-left">
+              <div class="tx-avatar">${escapeHtml(initialsOf(rec.name))}</div>
+              <div>
+                <span class="contact-name">${escapeHtml(rec.name)}</span>
+                <span class="contact-acct">${escapeHtml(rec.maskedAccount)} · ${escapeHtml(rec.bankLabel)}</span>
+              </div>
+            </div>
+            <span class="mini-badge ${mode === 'qr' ? 'qr' : ''}">${escapeHtml(mode === 'qr' ? 'Mã QR' : (rec.signals.new_recipient ? 'Mới' : 'Đã lưu'))}</span>
+          </button>
+        `).join('');
+
+        byId('recipient-list').querySelectorAll('[data-rec-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const picked = list.find((r) => r.id === btn.dataset.recId);
+            if (!picked) return;
+            state.transfer.recipient = picked;
+            state.transfer.fixtureId = picked.defaultDocFixture || '';
+            byId('payee-initials').textContent = initialsOf(picked.name);
+            byId('tf-recipient-name').textContent = picked.name;
+            byId('tf-recipient-acct').textContent = `${picked.maskedAccount} · ${picked.bankLabel}`;
+            byId('tf-amount').value = picked.defaultAmount || '';
+            byId('tf-note').value = picked.defaultNote || '';
+            showPhoneScreen('details');
+          });
+        });
+      }
+
+      function populateDocSelect() {
+        const sel = byId('doc-fixture-select');
+        sel.innerHTML = [
+          '<option value="">Không đính kèm chứng từ mẫu</option>',
+          ...docFixtureData.map((f) => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.label)}</option>`)
+        ].join('');
+        sel.value = state.transfer.fixtureId || '';
+      }
+
+      function resetDemo() {
+        state.event = null;
+        state.transaction = null;
+        state.decision = null;
+        state.docAnalysis = null;
+        state.dispute = null;
+        state.auditEvents = [];
+        state.usingFallback = false;
+        state.balanceMasked = false;
+        state.demoBalance = INITIAL_DEMO_BALANCE;
+        state.recentActivity = [
+          { txId: 'tx_init_01', name: 'Trần Tuấn Minh', note: 'Tiền ăn trưa nhóm', amount: 200000, status: 'payment_completed' }
+        ];
+        state.transfer = { mode: 'saved', recipient: null, amount: 0, note: '', fixtureId: '' };
+        byId('doc-file-input').value = '';
+        byId('doc-file-label').textContent = 'Chưa chọn tệp từ máy';
+        byId('doc-context-text').value = '';
+        byId('more-scenarios-select').value = '';
+        renderBalance();
+        renderRecentActivity();
+        showToast('', 'normal');
+        showTab('user');
+        showPhoneScreen('home');
+        byId('warning-container').innerHTML = '';
+        byId('risk-empty').classList.remove('hidden');
+        byId('risk-workspace').classList.add('hidden');
+        byId('risk-header-meta').innerHTML = '';
+        byId('cskh-empty').classList.remove('hidden');
+        byId('cskh-workspace').classList.add('hidden');
+        byId('support-status').classList.add('hidden');
+        byId('dispute-actions').classList.add('hidden');
+      }
+
+      function clearTransferInputs() {
+        byId('doc-file-input').value = '';
+        byId('doc-file-label').textContent = 'Chưa chọn tệp từ máy';
+        byId('doc-context-text').value = '';
+      }
+
+      /* ==================== EVENT LISTENERS ==================== */
+      byId('toggle-balance-btn').addEventListener('click', () => {
+        state.balanceMasked = !state.balanceMasked;
+        renderBalance();
+      });
+
+      byId('start-transfer').addEventListener('click', () => {
+        clearTransferInputs();
+        renderRecipients('saved');
+        showPhoneScreen('recipient');
+      });
+
+      byId('start-qr-transfer').addEventListener('click', () => {
+        clearTransferInputs();
+        renderRecipients('qr');
+        showPhoneScreen('recipient');
+      });
+
+      byId('open-risk-shortcut').addEventListener('click', () => showTab('risk'));
+
+      byId('tf-close').addEventListener('click', () => showPhoneScreen('home'));
+      byId('back-to-wallet-btn').addEventListener('click', () => showPhoneScreen('home'));
+      byId('tf-back').addEventListener('click', () => showPhoneScreen('recipient'));
+      byId('tf-back-to-details').addEventListener('click', () => showPhoneScreen('details'));
+
+      document.querySelectorAll('[data-rec-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => renderRecipients(btn.dataset.recMode));
+      });
+
+      document.querySelectorAll('[data-quick-amount]').forEach((btn) => {
+        btn.addEventListener('click', () => { byId('tf-amount').value = btn.dataset.quickAmount; });
+      });
+
+      byId('tf-review').addEventListener('click', () => {
+        const amount = Number(byId('tf-amount').value);
+        if (!state.transfer.recipient || !Number.isFinite(amount) || amount < 1000) {
+          showToast('Vui lòng nhập số tiền hợp lệ từ 1.000 ₫ trở lên.', 'error');
+          return;
+        }
+        if (amount > state.demoBalance) {
+          showToast(`Số dư mô phỏng hiện còn ${formatVnd(state.demoBalance)}, không đủ để chuyển ${formatVnd(amount)}. Bấm "Đặt lại demo" để nạp lại 12.500.000 ₫.`, 'error');
+          return;
+        }
+        showToast('', 'normal');
+        state.transfer.amount = amount;
+        state.transfer.note = byId('tf-note').value.trim() || 'Chuyển khoản';
+        byId('tf-summary').innerHTML = `
+          <div class="receipt-amount-hero">
+            <small>Tổng số tiền chuyển</small>
+            <strong class="num">${formatVnd(state.transfer.amount)}</strong>
+          </div>
+          <div class="kv-row"><span>Từ nguồn tiền</span><span>Ví SafePay Demo</span></div>
+          <div class="kv-row"><span>Người thụ hưởng</span><span>${escapeHtml(state.transfer.recipient.name)}</span></div>
+          <div class="kv-row"><span>Tài khoản nhận</span><span>${escapeHtml(state.transfer.recipient.maskedAccount)}</span></div>
+          <div class="kv-row"><span>Phí giao dịch</span><span>Miễn phí</span></div>
+          <div class="kv-row"><span>Nội dung</span><span>${escapeHtml(state.transfer.note)}</span></div>
+        `;
+        populateDocSelect();
+        showPhoneScreen('confirm');
+      });
+
+      byId('doc-fixture-select').addEventListener('change', (e) => {
+        state.transfer.fixtureId = e.target.value;
+        if (state.transfer.fixtureId) {
+          byId('doc-file-input').value = '';
+          byId('doc-file-label').textContent = 'Chưa chọn tệp từ máy';
+        }
+      });
+
+      byId('doc-file-input').addEventListener('change', () => {
+        const f = byId('doc-file-input').files?.[0];
+        if (f) {
+          state.transfer.fixtureId = '';
+          byId('doc-fixture-select').value = '';
+          byId('doc-file-label').textContent = f.name;
+        } else {
+          byId('doc-file-label').textContent = 'Chưa chọn tệp từ máy';
+        }
+      });
+
+      byId('tf-cancel').addEventListener('click', () => {
+        showPhoneScreen('home');
+      });
+
+      byId('tf-submit').addEventListener('click', () => runTransferAnalysis(false));
+
+      byId('run-golden-demo').addEventListener('click', async () => {
+        if (state.isBusy) return;
+        setDemoBusy(true);
+        try {
+          showTab('user');
+          state.transfer.recipient = goldenStory.recipient;
+          state.transfer.amount = goldenStory.amount;
+          state.transfer.note = goldenStory.note;
+          state.transfer.fixtureId = goldenStory.fixtureId;
+          clearTransferInputs();
+          await runTransferAnalysis(true);
+        } finally {
+          setDemoBusy(false);
+        }
+      });
+
+      byId('reset-demo-btn').addEventListener('click', resetDemo);
+
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => showTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('[data-scenario]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (state.isBusy) return;
+          const key = btn.dataset.scenario;
+          state.selected = key;
+          setDemoBusy(true);
+          try {
+            await getRiskDecision(key);
+          } catch (error) {
+            mockDecision(key, error);
+          } finally {
+            setDemoBusy(false);
+          }
+        });
+      });
+
+      byId('more-scenarios-select').addEventListener('change', async (e) => {
+        const key = e.target.value;
+        if (!key || state.isBusy) return;
+        state.selected = key;
+        setDemoBusy(true);
+        try {
+          await getRiskDecision(key);
+        } catch (error) {
+          mockDecision(key, error);
+        } finally {
+          e.target.value = '';
+          setDemoBusy(false);
+        }
+      });
+
+      document.querySelectorAll('[data-dispute-action]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const action = btn.dataset.disputeAction;
+          const statusEl = byId('support-status');
+          statusEl.classList.remove('hidden');
+          statusEl.className = 'toast';
+          statusEl.textContent = 'Đang cập nhật hồ sơ...';
+          try {
+            if (action === 'open') await createDispute();
+            else await advanceDispute(action);
+            statusEl.textContent = `Đã cập nhật: ${DISPUTE_STATUS_VI[state.dispute?.status] || 'Hoàn tất'}`;
+          } catch (error) {
+            statusEl.className = 'toast error';
+            statusEl.textContent = `Không thể cập nhật: ${error.message}`;
+          }
+        });
+      });
+
+      renderRecentActivity();
     </script>
   </body>
 </html>
