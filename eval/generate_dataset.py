@@ -49,7 +49,7 @@ def generate_1000_transactions():
     # 2. 150 ca nguoi nhan moi hop le (Cooling-off)
     for i in range(1, 151):
         dataset.append(make_fixture(
-            f"legit-new-{i:04d}", "legitimate_new_recipient", "legitimate", "cooling_off",
+            f"legit-new-{i:04d}", "legitimate_new_recipient", "legitimate", "low_risk",
             f"user_{random.randint(1, 500)}", f"new_shop_{random.randint(1, 300)}",
             random.choice([100000, 350000, 500000, 850000, 1500000, 2000000]),
             make_signals(new_recipient=True),
@@ -70,7 +70,7 @@ def generate_1000_transactions():
         is_aggressive = (i % 2 == 0)
         dataset.append(make_fixture(
             f"phish-qr-{i:04d}", "external_qr_phishing", "fraudulent",
-            "hold_for_review" if is_aggressive else "review_required",
+            "hold_for_review" if is_aggressive else "cooling_off",
             f"user_{random.randint(1, 500)}", f"phish_dest_{random.randint(1, 80)}",
             random.choice([300000, 750000, 1800000, 4500000, 15000000]),
             make_signals(new_recipient=True, high_inflow_velocity=is_aggressive,

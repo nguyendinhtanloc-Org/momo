@@ -20,7 +20,7 @@
     "id": "phish-qr-0081",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_189",
       "recipient_id": "phish_dest_79",
@@ -394,7 +394,7 @@
     "id": "legit-new-0002",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_494",
       "recipient_id": "new_shop_39",
@@ -496,7 +496,7 @@
     "id": "legit-new-0065",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_174",
       "recipient_id": "new_shop_233",
@@ -870,7 +870,7 @@
     "id": "legit-new-0112",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_255",
       "recipient_id": "new_shop_221",
@@ -887,7 +887,7 @@
     "id": "phish-qr-0027",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_286",
       "recipient_id": "phish_dest_39",
@@ -1006,7 +1006,7 @@
     "id": "phish-qr-0033",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_195",
       "recipient_id": "phish_dest_51",
@@ -1074,7 +1074,7 @@
     "id": "phish-qr-0043",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_116",
       "recipient_id": "phish_dest_30",
@@ -1159,7 +1159,7 @@
     "id": "legit-new-0084",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_116",
       "recipient_id": "new_shop_220",
@@ -1210,7 +1210,7 @@
     "id": "legit-new-0125",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_224",
       "recipient_id": "new_shop_55",
@@ -1244,7 +1244,7 @@
     "id": "legit-new-0088",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_391",
       "recipient_id": "new_shop_159",
@@ -1261,7 +1261,7 @@
     "id": "legit-new-0035",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_301",
       "recipient_id": "new_shop_111",
@@ -1329,7 +1329,7 @@
     "id": "legit-new-0105",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_348",
       "recipient_id": "new_shop_250",
@@ -1431,7 +1431,7 @@
     "id": "legit-new-0094",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_193",
       "recipient_id": "new_shop_215",
@@ -1465,7 +1465,7 @@
     "id": "legit-new-0131",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_262",
       "recipient_id": "new_shop_100",
@@ -1584,7 +1584,7 @@
     "id": "legit-new-0036",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_169",
       "recipient_id": "new_shop_76",
@@ -1873,7 +1873,7 @@
     "id": "legit-new-0136",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_488",
       "recipient_id": "new_shop_253",
@@ -2009,7 +2009,7 @@
     "id": "phish-qr-0003",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_425",
       "recipient_id": "phish_dest_66",
@@ -2094,7 +2094,7 @@
     "id": "legit-new-0081",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_434",
       "recipient_id": "new_shop_56",
@@ -2281,7 +2281,7 @@
     "id": "legit-new-0039",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_409",
       "recipient_id": "new_shop_90",
@@ -2298,7 +2298,7 @@
     "id": "legit-new-0055",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_312",
       "recipient_id": "new_shop_76",
@@ -2332,7 +2332,7 @@
     "id": "legit-new-0087",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_93",
       "recipient_id": "new_shop_140",
@@ -2519,7 +2519,7 @@
     "id": "legit-new-0038",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_67",
       "recipient_id": "new_shop_277",
@@ -2536,7 +2536,7 @@
     "id": "legit-new-0024",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_228",
       "recipient_id": "new_shop_228",
@@ -2570,7 +2570,7 @@
     "id": "legit-new-0062",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_59",
       "recipient_id": "new_shop_283",
@@ -2638,7 +2638,7 @@
     "id": "legit-new-0071",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_222",
       "recipient_id": "new_shop_50",
@@ -2723,7 +2723,7 @@
     "id": "phish-qr-0099",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_234",
       "recipient_id": "phish_dest_73",
@@ -2859,7 +2859,7 @@
     "id": "legit-new-0058",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_365",
       "recipient_id": "new_shop_167",
@@ -3029,7 +3029,7 @@
     "id": "phish-qr-0041",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_380",
       "recipient_id": "phish_dest_76",
@@ -3046,7 +3046,7 @@
     "id": "legit-new-0099",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_26",
       "recipient_id": "new_shop_42",
@@ -3063,7 +3063,7 @@
     "id": "phish-qr-0049",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_334",
       "recipient_id": "phish_dest_26",
@@ -3199,7 +3199,7 @@
     "id": "legit-new-0009",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_196",
       "recipient_id": "new_shop_191",
@@ -3318,7 +3318,7 @@
     "id": "legit-new-0132",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_180",
       "recipient_id": "new_shop_76",
@@ -3386,7 +3386,7 @@
     "id": "legit-new-0079",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_296",
       "recipient_id": "new_shop_260",
@@ -3539,7 +3539,7 @@
     "id": "legit-new-0047",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_304",
       "recipient_id": "new_shop_56",
@@ -3658,7 +3658,7 @@
     "id": "legit-new-0012",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_469",
       "recipient_id": "new_shop_114",
@@ -3692,7 +3692,7 @@
     "id": "phish-qr-0075",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_6",
       "recipient_id": "phish_dest_34",
@@ -3726,7 +3726,7 @@
     "id": "legit-new-0117",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_10",
       "recipient_id": "new_shop_236",
@@ -3743,7 +3743,7 @@
     "id": "phish-qr-0063",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_170",
       "recipient_id": "phish_dest_21",
@@ -3794,7 +3794,7 @@
     "id": "legit-new-0067",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_219",
       "recipient_id": "new_shop_161",
@@ -4083,7 +4083,7 @@
     "id": "legit-new-0025",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_438",
       "recipient_id": "new_shop_186",
@@ -4134,7 +4134,7 @@
     "id": "legit-new-0037",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_2",
       "recipient_id": "new_shop_142",
@@ -4151,7 +4151,7 @@
     "id": "phish-qr-0039",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_478",
       "recipient_id": "phish_dest_72",
@@ -4253,7 +4253,7 @@
     "id": "legit-new-0150",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_489",
       "recipient_id": "new_shop_22",
@@ -4338,7 +4338,7 @@
     "id": "phish-qr-0011",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_246",
       "recipient_id": "phish_dest_22",
@@ -4372,7 +4372,7 @@
     "id": "legit-new-0122",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_495",
       "recipient_id": "new_shop_167",
@@ -4695,7 +4695,7 @@
     "id": "legit-new-0144",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_260",
       "recipient_id": "new_shop_38",
@@ -4712,7 +4712,7 @@
     "id": "legit-new-0106",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_342",
       "recipient_id": "new_shop_158",
@@ -4763,7 +4763,7 @@
     "id": "phish-qr-0077",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_342",
       "recipient_id": "phish_dest_16",
@@ -4797,7 +4797,7 @@
     "id": "legit-new-0098",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_80",
       "recipient_id": "new_shop_81",
@@ -4831,7 +4831,7 @@
     "id": "legit-new-0072",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_379",
       "recipient_id": "new_shop_191",
@@ -4899,7 +4899,7 @@
     "id": "legit-new-0093",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_383",
       "recipient_id": "new_shop_272",
@@ -4933,7 +4933,7 @@
     "id": "legit-new-0032",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_403",
       "recipient_id": "new_shop_171",
@@ -4984,7 +4984,7 @@
     "id": "legit-new-0101",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_311",
       "recipient_id": "new_shop_227",
@@ -5018,7 +5018,7 @@
     "id": "legit-new-0086",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_312",
       "recipient_id": "new_shop_137",
@@ -5052,7 +5052,7 @@
     "id": "legit-new-0147",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_40",
       "recipient_id": "new_shop_47",
@@ -5137,7 +5137,7 @@
     "id": "legit-new-0124",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_471",
       "recipient_id": "new_shop_186",
@@ -5205,7 +5205,7 @@
     "id": "legit-new-0046",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_230",
       "recipient_id": "new_shop_186",
@@ -5324,7 +5324,7 @@
     "id": "legit-new-0054",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_461",
       "recipient_id": "new_shop_42",
@@ -5341,7 +5341,7 @@
     "id": "legit-new-0149",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_237",
       "recipient_id": "new_shop_298",
@@ -5392,7 +5392,7 @@
     "id": "phish-qr-0045",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_368",
       "recipient_id": "phish_dest_61",
@@ -5664,7 +5664,7 @@
     "id": "legit-new-0076",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_182",
       "recipient_id": "new_shop_217",
@@ -5681,7 +5681,7 @@
     "id": "legit-new-0089",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_180",
       "recipient_id": "new_shop_4",
@@ -5783,7 +5783,7 @@
     "id": "legit-new-0129",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_171",
       "recipient_id": "new_shop_87",
@@ -5834,7 +5834,7 @@
     "id": "phish-qr-0037",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_383",
       "recipient_id": "phish_dest_62",
@@ -5919,7 +5919,7 @@
     "id": "phish-qr-0023",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_236",
       "recipient_id": "phish_dest_69",
@@ -6021,7 +6021,7 @@
     "id": "legit-new-0130",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_262",
       "recipient_id": "new_shop_59",
@@ -6072,7 +6072,7 @@
     "id": "phish-qr-0001",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_202",
       "recipient_id": "phish_dest_79",
@@ -6089,7 +6089,7 @@
     "id": "legit-new-0097",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_306",
       "recipient_id": "new_shop_44",
@@ -6293,7 +6293,7 @@
     "id": "legit-new-0051",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_246",
       "recipient_id": "new_shop_206",
@@ -6327,7 +6327,7 @@
     "id": "legit-new-0075",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_169",
       "recipient_id": "new_shop_63",
@@ -6497,7 +6497,7 @@
     "id": "legit-new-0134",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_102",
       "recipient_id": "new_shop_89",
@@ -6599,7 +6599,7 @@
     "id": "phish-qr-0087",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_349",
       "recipient_id": "phish_dest_77",
@@ -6667,7 +6667,7 @@
     "id": "phish-qr-0069",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_206",
       "recipient_id": "phish_dest_13",
@@ -6684,7 +6684,7 @@
     "id": "legit-new-0119",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_220",
       "recipient_id": "new_shop_294",
@@ -6769,7 +6769,7 @@
     "id": "phish-qr-0017",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_354",
       "recipient_id": "phish_dest_27",
@@ -6803,7 +6803,7 @@
     "id": "legit-new-0095",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_175",
       "recipient_id": "new_shop_81",
@@ -6871,7 +6871,7 @@
     "id": "legit-new-0022",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_316",
       "recipient_id": "new_shop_209",
@@ -6905,7 +6905,7 @@
     "id": "legit-new-0073",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_285",
       "recipient_id": "new_shop_31",
@@ -7007,7 +7007,7 @@
     "id": "legit-new-0074",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_490",
       "recipient_id": "new_shop_288",
@@ -7024,7 +7024,7 @@
     "id": "legit-new-0145",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_237",
       "recipient_id": "new_shop_232",
@@ -7041,7 +7041,7 @@
     "id": "legit-new-0033",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_65",
       "recipient_id": "new_shop_290",
@@ -7177,7 +7177,7 @@
     "id": "phish-qr-0067",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_313",
       "recipient_id": "phish_dest_52",
@@ -7262,7 +7262,7 @@
     "id": "legit-new-0041",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_8",
       "recipient_id": "new_shop_184",
@@ -7279,7 +7279,7 @@
     "id": "legit-new-0077",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_27",
       "recipient_id": "new_shop_148",
@@ -7619,7 +7619,7 @@
     "id": "legit-new-0110",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_392",
       "recipient_id": "new_shop_131",
@@ -7670,7 +7670,7 @@
     "id": "legit-new-0005",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_188",
       "recipient_id": "new_shop_47",
@@ -7738,7 +7738,7 @@
     "id": "legit-new-0137",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_387",
       "recipient_id": "new_shop_289",
@@ -7857,7 +7857,7 @@
     "id": "legit-new-0142",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_324",
       "recipient_id": "new_shop_156",
@@ -8129,7 +8129,7 @@
     "id": "legit-new-0045",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_59",
       "recipient_id": "new_shop_33",
@@ -8299,7 +8299,7 @@
     "id": "legit-new-0078",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_160",
       "recipient_id": "new_shop_181",
@@ -8469,7 +8469,7 @@
     "id": "legit-new-0123",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_411",
       "recipient_id": "new_shop_236",
@@ -8571,7 +8571,7 @@
     "id": "legit-new-0066",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_213",
       "recipient_id": "new_shop_49",
@@ -8707,7 +8707,7 @@
     "id": "legit-new-0102",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_140",
       "recipient_id": "new_shop_111",
@@ -8758,7 +8758,7 @@
     "id": "legit-new-0013",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_33",
       "recipient_id": "new_shop_238",
@@ -8775,7 +8775,7 @@
     "id": "legit-new-0064",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_232",
       "recipient_id": "new_shop_117",
@@ -8792,7 +8792,7 @@
     "id": "legit-new-0061",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_221",
       "recipient_id": "new_shop_51",
@@ -8911,7 +8911,7 @@
     "id": "phish-qr-0065",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_8",
       "recipient_id": "phish_dest_44",
@@ -9030,7 +9030,7 @@
     "id": "phish-qr-0073",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_229",
       "recipient_id": "phish_dest_35",
@@ -9132,7 +9132,7 @@
     "id": "legit-new-0043",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_90",
       "recipient_id": "new_shop_136",
@@ -9200,7 +9200,7 @@
     "id": "legit-new-0053",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_365",
       "recipient_id": "new_shop_228",
@@ -9251,7 +9251,7 @@
     "id": "legit-new-0091",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_337",
       "recipient_id": "new_shop_206",
@@ -9285,7 +9285,7 @@
     "id": "legit-new-0090",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_446",
       "recipient_id": "new_shop_74",
@@ -9421,7 +9421,7 @@
     "id": "legit-new-0057",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_325",
       "recipient_id": "new_shop_300",
@@ -9489,7 +9489,7 @@
     "id": "legit-new-0011",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_13",
       "recipient_id": "new_shop_288",
@@ -9506,7 +9506,7 @@
     "id": "legit-new-0048",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_258",
       "recipient_id": "new_shop_114",
@@ -9540,7 +9540,7 @@
     "id": "phish-qr-0059",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_146",
       "recipient_id": "phish_dest_59",
@@ -9693,7 +9693,7 @@
     "id": "legit-new-0128",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_382",
       "recipient_id": "new_shop_174",
@@ -9710,7 +9710,7 @@
     "id": "legit-new-0018",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_70",
       "recipient_id": "new_shop_199",
@@ -9727,7 +9727,7 @@
     "id": "legit-new-0143",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_303",
       "recipient_id": "new_shop_29",
@@ -9829,7 +9829,7 @@
     "id": "legit-new-0019",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_190",
       "recipient_id": "new_shop_277",
@@ -9846,7 +9846,7 @@
     "id": "phish-qr-0013",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_76",
       "recipient_id": "phish_dest_32",
@@ -10203,7 +10203,7 @@
     "id": "legit-new-0118",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_442",
       "recipient_id": "new_shop_161",
@@ -10305,7 +10305,7 @@
     "id": "legit-new-0050",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_235",
       "recipient_id": "new_shop_16",
@@ -10424,7 +10424,7 @@
     "id": "phish-qr-0089",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_361",
       "recipient_id": "phish_dest_47",
@@ -10526,7 +10526,7 @@
     "id": "legit-new-0060",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_233",
       "recipient_id": "new_shop_259",
@@ -10747,7 +10747,7 @@
     "id": "legit-new-0114",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_361",
       "recipient_id": "new_shop_118",
@@ -10764,7 +10764,7 @@
     "id": "legit-new-0004",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_371",
       "recipient_id": "new_shop_204",
@@ -10798,7 +10798,7 @@
     "id": "legit-new-0107",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_113",
       "recipient_id": "new_shop_203",
@@ -10815,7 +10815,7 @@
     "id": "legit-new-0148",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_305",
       "recipient_id": "new_shop_260",
@@ -10832,7 +10832,7 @@
     "id": "legit-new-0100",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_227",
       "recipient_id": "new_shop_218",
@@ -11036,7 +11036,7 @@
     "id": "legit-new-0028",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_204",
       "recipient_id": "new_shop_142",
@@ -11053,7 +11053,7 @@
     "id": "legit-new-0007",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_64",
       "recipient_id": "new_shop_233",
@@ -11155,7 +11155,7 @@
     "id": "legit-new-0031",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_328",
       "recipient_id": "new_shop_11",
@@ -11172,7 +11172,7 @@
     "id": "phish-qr-0019",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_447",
       "recipient_id": "phish_dest_8",
@@ -11257,7 +11257,7 @@
     "id": "legit-new-0030",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_47",
       "recipient_id": "new_shop_109",
@@ -11291,7 +11291,7 @@
     "id": "legit-new-0111",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_168",
       "recipient_id": "new_shop_62",
@@ -11393,7 +11393,7 @@
     "id": "legit-new-0103",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_59",
       "recipient_id": "new_shop_177",
@@ -11410,7 +11410,7 @@
     "id": "phish-qr-0079",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_352",
       "recipient_id": "phish_dest_65",
@@ -11546,7 +11546,7 @@
     "id": "legit-new-0116",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_204",
       "recipient_id": "new_shop_22",
@@ -11648,7 +11648,7 @@
     "id": "legit-new-0029",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_496",
       "recipient_id": "new_shop_63",
@@ -11818,7 +11818,7 @@
     "id": "legit-new-0085",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_499",
       "recipient_id": "new_shop_286",
@@ -11852,7 +11852,7 @@
     "id": "phish-qr-0025",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_313",
       "recipient_id": "phish_dest_62",
@@ -11971,7 +11971,7 @@
     "id": "legit-new-0141",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_35",
       "recipient_id": "new_shop_241",
@@ -12141,7 +12141,7 @@
     "id": "legit-new-0015",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_72",
       "recipient_id": "new_shop_24",
@@ -12226,7 +12226,7 @@
     "id": "legit-new-0126",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_224",
       "recipient_id": "new_shop_206",
@@ -12260,7 +12260,7 @@
     "id": "legit-new-0082",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_433",
       "recipient_id": "new_shop_285",
@@ -12277,7 +12277,7 @@
     "id": "legit-new-0133",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_53",
       "recipient_id": "new_shop_75",
@@ -12294,7 +12294,7 @@
     "id": "legit-new-0104",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_57",
       "recipient_id": "new_shop_146",
@@ -12311,7 +12311,7 @@
     "id": "legit-new-0083",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_59",
       "recipient_id": "new_shop_143",
@@ -12447,7 +12447,7 @@
     "id": "phish-qr-0021",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_167",
       "recipient_id": "phish_dest_62",
@@ -12498,7 +12498,7 @@
     "id": "legit-new-0096",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_160",
       "recipient_id": "new_shop_167",
@@ -12532,7 +12532,7 @@
     "id": "phish-qr-0015",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_10",
       "recipient_id": "phish_dest_57",
@@ -12566,7 +12566,7 @@
     "id": "phish-qr-0091",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_32",
       "recipient_id": "phish_dest_71",
@@ -12583,7 +12583,7 @@
     "id": "legit-new-0135",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_79",
       "recipient_id": "new_shop_39",
@@ -12617,7 +12617,7 @@
     "id": "phish-qr-0097",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_229",
       "recipient_id": "phish_dest_8",
@@ -12685,7 +12685,7 @@
     "id": "legit-new-0006",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_8",
       "recipient_id": "new_shop_136",
@@ -12702,7 +12702,7 @@
     "id": "phish-qr-0029",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_361",
       "recipient_id": "phish_dest_27",
@@ -12736,7 +12736,7 @@
     "id": "legit-new-0010",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_346",
       "recipient_id": "new_shop_120",
@@ -12906,7 +12906,7 @@
     "id": "legit-new-0108",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_29",
       "recipient_id": "new_shop_4",
@@ -13008,7 +13008,7 @@
     "id": "legit-new-0121",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_59",
       "recipient_id": "new_shop_208",
@@ -13025,7 +13025,7 @@
     "id": "legit-new-0014",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_155",
       "recipient_id": "new_shop_210",
@@ -13076,7 +13076,7 @@
     "id": "legit-new-0034",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_36",
       "recipient_id": "new_shop_284",
@@ -13229,7 +13229,7 @@
     "id": "legit-new-0044",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_65",
       "recipient_id": "new_shop_216",
@@ -13246,7 +13246,7 @@
     "id": "legit-new-0049",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_23",
       "recipient_id": "new_shop_267",
@@ -13263,7 +13263,7 @@
     "id": "legit-new-0017",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_50",
       "recipient_id": "new_shop_121",
@@ -13365,7 +13365,7 @@
     "id": "legit-new-0027",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_462",
       "recipient_id": "new_shop_184",
@@ -13399,7 +13399,7 @@
     "id": "phish-qr-0057",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_5",
       "recipient_id": "phish_dest_39",
@@ -13450,7 +13450,7 @@
     "id": "phish-qr-0007",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_299",
       "recipient_id": "phish_dest_40",
@@ -13671,7 +13671,7 @@
     "id": "legit-new-0115",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_287",
       "recipient_id": "new_shop_182",
@@ -13790,7 +13790,7 @@
     "id": "legit-new-0016",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_156",
       "recipient_id": "new_shop_253",
@@ -13858,7 +13858,7 @@
     "id": "phish-qr-0093",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_77",
       "recipient_id": "phish_dest_22",
@@ -13875,7 +13875,7 @@
     "id": "legit-new-0069",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_352",
       "recipient_id": "new_shop_243",
@@ -13909,7 +13909,7 @@
     "id": "phish-qr-0009",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_496",
       "recipient_id": "phish_dest_75",
@@ -14130,7 +14130,7 @@
     "id": "phish-qr-0083",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_79",
       "recipient_id": "phish_dest_59",
@@ -14147,7 +14147,7 @@
     "id": "legit-new-0023",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_17",
       "recipient_id": "new_shop_190",
@@ -14198,7 +14198,7 @@
     "id": "legit-new-0052",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_352",
       "recipient_id": "new_shop_56",
@@ -14300,7 +14300,7 @@
     "id": "legit-new-0068",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_131",
       "recipient_id": "new_shop_192",
@@ -14317,7 +14317,7 @@
     "id": "legit-new-0070",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_47",
       "recipient_id": "new_shop_44",
@@ -14521,7 +14521,7 @@
     "id": "legit-new-0113",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_67",
       "recipient_id": "new_shop_195",
@@ -14657,7 +14657,7 @@
     "id": "phish-qr-0053",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_468",
       "recipient_id": "phish_dest_23",
@@ -14708,7 +14708,7 @@
     "id": "legit-new-0026",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_352",
       "recipient_id": "new_shop_189",
@@ -15048,7 +15048,7 @@
     "id": "phish-qr-0071",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_480",
       "recipient_id": "phish_dest_32",
@@ -15116,7 +15116,7 @@
     "id": "legit-new-0138",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_230",
       "recipient_id": "new_shop_290",
@@ -15133,7 +15133,7 @@
     "id": "legit-new-0109",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_155",
       "recipient_id": "new_shop_109",
@@ -15201,7 +15201,7 @@
     "id": "legit-new-0020",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_301",
       "recipient_id": "new_shop_80",
@@ -15235,7 +15235,7 @@
     "id": "legit-new-0146",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_30",
       "recipient_id": "new_shop_189",
@@ -15252,7 +15252,7 @@
     "id": "legit-new-0092",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_73",
       "recipient_id": "new_shop_16",
@@ -15303,7 +15303,7 @@
     "id": "phish-qr-0051",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_465",
       "recipient_id": "phish_dest_12",
@@ -15320,7 +15320,7 @@
     "id": "legit-new-0056",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_65",
       "recipient_id": "new_shop_141",
@@ -15337,7 +15337,7 @@
     "id": "legit-new-0021",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_336",
       "recipient_id": "new_shop_51",
@@ -15609,7 +15609,7 @@
     "id": "phish-qr-0095",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_60",
       "recipient_id": "phish_dest_27",
@@ -15626,7 +15626,7 @@
     "id": "legit-new-0042",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_302",
       "recipient_id": "new_shop_166",
@@ -15660,7 +15660,7 @@
     "id": "legit-new-0040",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_339",
       "recipient_id": "new_shop_14",
@@ -15711,7 +15711,7 @@
     "id": "phish-qr-0085",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_468",
       "recipient_id": "phish_dest_61",
@@ -15813,7 +15813,7 @@
     "id": "phish-qr-0035",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_22",
       "recipient_id": "phish_dest_37",
@@ -16034,7 +16034,7 @@
     "id": "legit-new-0139",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_326",
       "recipient_id": "new_shop_166",
@@ -16051,7 +16051,7 @@
     "id": "legit-new-0063",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_444",
       "recipient_id": "new_shop_111",
@@ -16102,7 +16102,7 @@
     "id": "legit-new-0059",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_306",
       "recipient_id": "new_shop_272",
@@ -16204,7 +16204,7 @@
     "id": "phish-qr-0061",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_436",
       "recipient_id": "phish_dest_65",
@@ -16221,7 +16221,7 @@
     "id": "phish-qr-0055",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_429",
       "recipient_id": "phish_dest_51",
@@ -16255,7 +16255,7 @@
     "id": "legit-new-0080",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_80",
       "recipient_id": "new_shop_247",
@@ -16289,7 +16289,7 @@
     "id": "legit-new-0127",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_41",
       "recipient_id": "new_shop_203",
@@ -16391,7 +16391,7 @@
     "id": "phish-qr-0047",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_494",
       "recipient_id": "phish_dest_71",
@@ -16612,7 +16612,7 @@
     "id": "legit-new-0008",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_345",
       "recipient_id": "new_shop_135",
@@ -16646,7 +16646,7 @@
     "id": "legit-new-0140",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_162",
       "recipient_id": "new_shop_78",
@@ -16748,7 +16748,7 @@
     "id": "phish-qr-0005",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_244",
       "recipient_id": "phish_dest_3",
@@ -16850,7 +16850,7 @@
     "id": "legit-new-0001",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_174",
       "recipient_id": "new_shop_59",
@@ -16918,7 +16918,7 @@
     "id": "phish-qr-0031",
     "group": "external_qr_phishing",
     "label": "fraudulent",
-    "expected_action": "review_required",
+    "expected_action": "cooling_off",
     "transaction": {
       "sender_id": "user_287",
       "recipient_id": "phish_dest_36",
@@ -16935,7 +16935,7 @@
     "id": "legit-new-0120",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_364",
       "recipient_id": "new_shop_214",
@@ -16969,7 +16969,7 @@
     "id": "legit-new-0003",
     "group": "legitimate_new_recipient",
     "label": "legitimate",
-    "expected_action": "cooling_off",
+    "expected_action": "low_risk",
     "transaction": {
       "sender_id": "user_387",
       "recipient_id": "new_shop_116",

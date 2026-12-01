@@ -1,30 +1,28 @@
-# Đánh giá
+# Đánh giá (Evaluation Suite)
 
-Bộ đánh giá dùng các tình huống giao dịch mô phỏng, được tách thành các nhóm: hợp lệ, người nhận mới, tài khoản trung gian, tranh chấp tam giác và thiếu dữ kiện.
+Thư mục này chứa hai bộ đánh giá offline trên dữ liệu **synthetic** nhằm kiểm chứng nhất quán giữa Risk Engine và Policy Contract (không dùng để tuyên bố hiệu năng production):
 
-Đầu ra cần có:
+1. **Bộ 5 fixture contract (`eval/data/transactions.json`):** Bao phủ 5 nhóm cơ bản (hợp lệ, người nhận mới, tài khoản trung gian, tranh chấp tam giác, thiếu dữ kiện).
+2. **Bộ 1.000 mẫu synthetic (`eval/data/transactions_1000.json`):** Sinh bằng `eval/generate_dataset.py` (`seed=42`), tách riêng **Fraud detection metrics** và **Policy action metrics**, kèm phân tích lỗi FP/FN.
 
-- precision;
-- recall;
-- tỷ lệ báo nhầm;
-- tỷ lệ đưa vào xem xét;
-- độ phủ lý do;
-- độ trễ quyết định;
-- bảng phân tích lỗi.
-
-Không mô tả kết quả từ dữ liệu mô phỏng như bằng chứng về hiệu quả production.
-
-## Chạy evaluation
+## Lệnh chạy
 
 ```bash
-python eval/run_evaluation.py
+# 1. Chạy đánh giá 5 fixture contract
+python3 eval/run_evaluation.py
+
+# 2. Sinh lại (nếu cần) và chạy benchmark 1.000 mẫu synthetic
+python3 eval/generate_dataset.py
+python3 eval/evaluate.py
+
+# 3. Chạy unit test cho bộ đánh giá
+pytest -q eval
 ```
 
-Kết quả được ghi vào:
+## Đầu ra
+- `eval/results/metrics.json` — số liệu tổng hợp (Accuracy, Precision, Recall, F1, FPR, Policy exact-action accuracy, latency local).
+- `eval/results/predictions.json` — dự đoán chi tiết từng mẫu và danh sách lỗi.
+- [`eval/EVAL_REPORT.md`](EVAL_REPORT.md) — báo cáo tóm tắt.
+- [`docs/evaluation/error-analysis.md`](../docs/evaluation/error-analysis.md) — phân tích chi tiết các ca False Positive / False Negative.
 
-```text
-eval/results/predictions.json
-eval/results/metrics.json
-```
-
-Evaluation chạy offline trực tiếp qua risk engine, không gọi HTTP API. Positive class là `hold_for_review`. Metrics chỉ phản ánh 5 fixture synthetic hiện tại; latency là thời gian xử lý local của risk engine, không phải latency end-to-end của API. Không dùng các con số này như bằng chứng production.
+> **Lưu ý:** Latency đo thời gian thực thi local của risk engine Python, không bao gồm HTTP/mạng/trình duyệt. Toàn bộ nhãn là dữ liệu mô phỏng, không phải nhãn production.
