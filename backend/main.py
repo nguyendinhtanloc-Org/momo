@@ -1,9 +1,14 @@
+import inspect
 import os
+from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from backend.dispute.router import router as dispute_router
+from backend.documents.router import router as documents_router
 from backend.audit.service import (
     append_audit,
     event_fingerprint,
@@ -31,20 +36,27 @@ allowed_origins = [
     origin.strip()
     for origin in os.getenv(
         "ALLOWED_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000",
+        "http://localhost:5173,http://127.0.0.1:5173,http://[::1]:5173,http://[::]:5173,http://localhost:3000,http://127.0.0.1:3000",
     ).split(",")
     if origin.strip()
 ]
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=allowed_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+allowed_origin_regex = os.getenv("ALLOWED_ORIGIN_REGEX", r".*")
+
+cors_kwargs: dict = {
+    "allow_origins": allowed_origins,
+    "allow_origin_regex": allowed_origin_regex,
+    "allow_credentials": True,
+    "allow_methods": ["*"],
+    "allow_headers": ["*"],
+}
+if "allow_private_network" in inspect.signature(CORSMiddleware.__init__).parameters:
+    cors_kwargs["allow_private_network"] = True
+
+app.add_middleware(CORSMiddleware, **cors_kwargs)
 
 app.include_router(dispute_router)
+app.include_router(documents_router)
 
 AUDIT_LOGS: list[dict] = []
 
@@ -105,7 +117,9 @@ def get_transaction_by_id(transaction_id: str) -> Transaction:
 
 @app.post("/api/simulator/transactions/{transaction_id}/execute", response_model=Transaction)
 def execute_transaction_by_id(
-    transaction_id: str, payload: TransactionConfirm, policy_action: str = "low_risk"
+    transaction_id: str,
+    payload: TransactionConfirm,
+    policy_action: Literal["low_risk", "review_required", "cooling_off", "hold_for_review"] = "low_risk",
 ) -> Transaction:
     try:
         return execute_simulator_transaction(transaction_id, payload.action, policy_action)
@@ -137,3 +151,8 @@ def audit_log(transaction_id: str) -> dict:
     if not events:
         raise HTTPException(status_code=404, detail="Không tìm thấy audit của transaction này")
     return {"transaction_id": transaction_id, "events": events}
+
+
+FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
+if FRONTEND_DIR.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

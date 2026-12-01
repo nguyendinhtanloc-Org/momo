@@ -1,194 +1,216 @@
 import json
-import os
 import sys
 import time
 from pathlib import Path
 
-# Dam bao root directory nam trong sys.path
 BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
 from backend.risk.engine import score_transaction
 from backend.risk.policy import choose_action
+from backend.simulator.schemas import TransactionCreate
+
+REVIEW_ACTIONS = {"review_required", "hold_for_review"}
+DEFAULT_DATASET = Path(__file__).parent / "data" / "transactions_1000.json"
+REPORT_PATH = Path(__file__).parent / "EVAL_REPORT.md"
+RESULTS_DIR = Path(__file__).parent / "results"
 
 
-def run_evaluation(dataset_filename="transactions_1000.json"):
-    base_dir = Path(__file__).resolve().parent
-    dataset_path = base_dir / "data" / dataset_filename
+def ratio(numerator: int | float, denominator: int | float) -> float:
+    return numerator / denominator if denominator else 0.0
 
-    # Neu transactions_1000.json khong co thi fallback ve transactions.json
+
+def evaluate_fixture(item: dict) -> dict:
+    transaction = TransactionCreate.model_validate(item["transaction"])
+    started = time.perf_counter_ns()
+    score, reasons = score_transaction(transaction.signals.model_dump())
+    predicted_action = choose_action(score)
+    latency_us = (time.perf_counter_ns() - started) / 1000.0
+    expected_action = item["expected_action"]
+    actual_fraud = item["label"] == "fraudulent"
+    predicted_fraud = predicted_action in REVIEW_ACTIONS
+    return {
+        "id": item["id"],
+        "group": item.get("group", "general"),
+        "label": item["label"],
+        "expected_action": expected_action,
+        "actual_action": predicted_action,
+        "risk_score": score,
+        "reasons": [reason.__dict__ for reason in reasons],
+        "latency_us": round(latency_us, 4),
+        "policy_action_match": predicted_action == expected_action,
+        "actual_fraud": actual_fraud,
+        "predicted_fraud": predicted_fraud,
+        "fraud_classification_match": actual_fraud == predicted_fraud,
+    }
+
+
+def _error_record(prediction: dict, error_type: str, note: str) -> dict:
+    return {
+        "id": prediction["id"],
+        "group": prediction["group"],
+        "type": error_type,
+        "expected_action": prediction["expected_action"],
+        "actual_action": prediction["actual_action"],
+        "risk_score": prediction["risk_score"],
+        "reasons": [reason["code"] for reason in prediction["reasons"]],
+        "note": note,
+    }
+
+
+def _latency_metrics(predictions: list[dict]) -> dict:
+    values = sorted(p["latency_us"] for p in predictions)
+    if not values:
+        return {"mean_us": 0.0, "p50_us": 0.0, "p95_us": 0.0, "max_us": 0.0}
+    p50_index = min(len(values) - 1, int(len(values) * 0.50))
+    p95_index = min(len(values) - 1, int(len(values) * 0.95))
+    return {
+        "mean_us": ratio(sum(values), len(values)),
+        "p50_us": values[p50_index],
+        "p95_us": values[p95_index],
+        "max_us": values[-1],
+    }
+
+
+def evaluate_dataset(dataset: list[dict]) -> dict:
+    predictions = [evaluate_fixture(item) for item in dataset]
+    total = len(predictions)
+    tp = sum(p["actual_fraud"] and p["predicted_fraud"] for p in predictions)
+    tn = sum(not p["actual_fraud"] and not p["predicted_fraud"] for p in predictions)
+    fp = sum(not p["actual_fraud"] and p["predicted_fraud"] for p in predictions)
+    fn = sum(p["actual_fraud"] and not p["predicted_fraud"] for p in predictions)
+    policy_errors = [
+        _error_record(p, "policy_action_mismatch", "Actual action differs from expected action")
+        for p in predictions if not p["policy_action_match"]
+    ]
+    fraud_errors = [
+        _error_record(p, "fraud_classification_mismatch", "Predicted fraud class differs from fixture label")
+        for p in predictions if not p["fraud_classification_match"]
+    ]
+    groups: dict[str, dict] = {}
+    for prediction in predictions:
+        group = groups.setdefault(prediction["group"], {"total": 0, "policy_action_matches": 0})
+        group["total"] += 1
+        group["policy_action_matches"] += prediction["policy_action_match"]
+    for group in groups.values():
+        group["exact_action_accuracy"] = ratio(group["policy_action_matches"], group["total"])
+    scored = [p for p in predictions if p["risk_score"] > 0]
+    reason_coverage = ratio(sum(bool(p["reasons"]) for p in scored), len(scored))
+    return {
+        "dataset_size": total,
+        "positive_definitions": {
+            "fraud_detection": "label == fraudulent",
+            "predicted_fraud": "actual_action in {review_required, hold_for_review}",
+            "policy_action": "actual_action == expected_action",
+        },
+        "fraud_detection_metrics": {
+            "true_positive": tp,
+            "true_negative": tn,
+            "false_positive": fp,
+            "false_negative": fn,
+            "accuracy": ratio(tp + tn, total),
+            "precision": ratio(tp, tp + fp),
+            "recall": ratio(tp, tp + fn),
+            "f1": ratio(2 * tp, 2 * tp + fp + fn),
+            "false_positive_rate": ratio(fp, fp + tn),
+        },
+        "policy_action_metrics": {
+            "exact_action_accuracy": ratio(total - len(policy_errors), total),
+            "mismatch_count": len(policy_errors),
+            "mismatch_by_group": {
+                name: data["total"] - data["policy_action_matches"] for name, data in groups.items()
+            },
+        },
+        "group_stats": groups,
+        "reason_coverage": reason_coverage,
+        "review_rate": ratio(sum(p["predicted_fraud"] for p in predictions), total),
+        "latency_metrics": _latency_metrics(predictions),
+        "synthetic_only": True,
+        "predictions": predictions,
+        "policy_action_errors": policy_errors[:10],
+        "fraud_errors": fraud_errors[:10],
+    }
+
+
+def _render_report(report: dict, dataset_name: str) -> str:
+    fraud = report["fraud_detection_metrics"]
+    policy = report["policy_action_metrics"]
+    latency = report["latency_metrics"]
+    lines = [
+        "# Evaluation Report — MoMo SafePay Guard",
+        "",
+        f"Dataset: `{dataset_name}` ({report['dataset_size']} synthetic scenarios)",
+        "",
+        "> Synthetic-only internal evaluation. This is not a production benchmark and has no independent production labels or held-out validation set.",
+        "",
+        "## Fraud detection metrics",
+        "",
+        "| Metric | Value |",
+        "|---|---:|",
+        f"| Accuracy | {fraud['accuracy']:.4f} |",
+        f"| Precision | {fraud['precision']:.4f} |",
+        f"| Recall | {fraud['recall']:.4f} |",
+        f"| F1 | {fraud['f1']:.4f} |",
+        f"| False-positive rate | {fraud['false_positive_rate']:.4f} |",
+        "",
+        "Positive label is `label == fraudulent`; predicted positive means action is `review_required` or `hold_for_review`.",
+        "",
+        "## Policy action metrics",
+        "",
+        "| Metric | Value |",
+        "|---|---:|",
+        f"| Exact action accuracy | {policy['exact_action_accuracy']:.4f} |",
+        f"| Action mismatches | {policy['mismatch_count']} |",
+        f"| Review rate | {report['review_rate']:.4f} |",
+        f"| Reason coverage | {report['reason_coverage']:.4f} |",
+        "",
+        "Policy errors are only cases where `actual_action != expected_action`; fraud classification errors are reported separately.",
+        "",
+        "## Group summary",
+        "",
+        "| Group | Total | Action matches | Accuracy |",
+        "|---|---:|---:|---:|",
+    ]
+    for group, stats in report["group_stats"].items():
+        lines.append(f"| `{group}` | {stats['total']} | {stats['policy_action_matches']} | {stats['exact_action_accuracy']:.4f} |")
+    lines.extend([
+        "",
+        "## Latency",
+        "",
+        f"Local risk-engine latency: mean `{latency['mean_us']:.2f} us`, P50 `{latency['p50_us']:.2f} us`, P95 `{latency['p95_us']:.2f} us`, max `{latency['max_us']:.2f} us`.",
+        "This excludes HTTP, CORS, network, database and browser rendering.",
+        "",
+        "## Limitations",
+        "",
+        "- All fixtures are synthetic and generated for prototype evaluation.",
+        "- Expected actions are policy fixtures, not independent production labels.",
+        "- No production data, drift analysis, calibration study or held-out validation set is used.",
+        "- Results must not be presented as production fraud detection performance.",
+        "",
+        f"Policy-action errors recorded for inspection: `{len(report['policy_action_errors'])}` (first 10). Fraud classification errors recorded separately: `{len(report['fraud_errors'])}` (first 10).",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def run_evaluation(dataset_filename: str = "transactions_1000.json") -> dict:
+    dataset_path = Path(__file__).parent / "data" / dataset_filename
     if not dataset_path.exists():
-        dataset_path = base_dir / "data" / "transactions.json"
-
-    report_path = base_dir / "EVAL_REPORT.md"
-
-    if not dataset_path.exists():
-        print(f"Error: Dataset not found at {dataset_path}")
-        return
-
-    with open(dataset_path, "r", encoding="utf-8") as f:
-        dataset = json.load(f)
-
-    total_cases = len(dataset)
-    latencies_us = []
-
-    tp = 0
-    fp = 0
-    tn = 0
-    fn = 0
-
-    reasons_covered = 0
-    risk_cases_count = 0
-    errors = []
-    group_stats = {}
-
-    for item in dataset:
-        case_id = item["id"]
-        group = item.get("group", "general")
-        label = item["label"]
-        expected_action = item["expected_action"]
-        tx = item["transaction"]
-
-        if group not in group_stats:
-            group_stats[group] = {"total": 0, "correct_action": 0}
-        group_stats[group]["total"] += 1
-
-        start_ns = time.perf_counter_ns()
-        score, reasons = score_transaction(tx)
-        predicted_action = choose_action(score)
-        duration_us = (time.perf_counter_ns() - start_ns) / 1000.0
-        latencies_us.append(duration_us)
-
-        if score > 0:
-            risk_cases_count += 1
-            if len(reasons) > 0 and all(r.evidence for r in reasons):
-                reasons_covered += 1
-
-        is_actual_fraud = (label == "fraudulent")
-        is_pred_fraud = predicted_action in ["review_required", "hold_for_review"]
-
-        if is_actual_fraud and is_pred_fraud:
-            tp += 1
-        elif not is_actual_fraud and not is_pred_fraud:
-            tn += 1
-        elif not is_actual_fraud and is_pred_fraud:
-            fp += 1
-            if len(errors) < 10:  # Chi ghi nhan toi da 10 ca tieu bieu de bao cao ngan gon
-                errors.append({
-                    "id": case_id,
-                    "type": "False Positive",
-                    "expected": expected_action,
-                    "predicted": predicted_action,
-                    "score": score,
-                    "reasons": [r.code for r in reasons],
-                    "note": "Giao dich hop le nhung co tin hieu can ra soat"
-                })
-        elif is_actual_fraud and not is_pred_fraud:
-            fn += 1
-            if len(errors) < 10:
-                errors.append({
-                    "id": case_id,
-                    "type": "False Negative",
-                    "expected": expected_action,
-                    "predicted": predicted_action,
-                    "score": score,
-                    "reasons": [r.code for r in reasons],
-                    "note": "Bo sot tin hieu rui ro"
-                })
-
-        if predicted_action == expected_action:
-            group_stats[group]["correct_action"] += 1
-
-    accuracy = (tp + tn) / total_cases if total_cases else 0
-    precision = tp / (tp + fp) if (tp + fp) else 0
-    recall = tp / (tp + fn) if (tp + fn) else 0
-    f1 = 2 * (precision * recall) / (precision + recall) if (precision + recall) else 0
-    fpr = fp / (fp + tn) if (fp + tn) else 0
-    review_rate = (tp + fp) / total_cases if total_cases else 0
-    reason_coverage_rate = (reasons_covered / risk_cases_count * 100) if risk_cases_count else 100
-
-    latencies_us.sort()
-    latency_mean = sum(latencies_us) / len(latencies_us)
-    latency_p50 = latencies_us[int(len(latencies_us) * 0.50)]
-    latency_p95 = latencies_us[int(len(latencies_us) * 0.95)]
-
-    print("=" * 65)
-    print("EVALUATION BENCHMARK REPORT — MOMO SAFEPAY GUARD")
-    print("=" * 65)
-    print(f"Dataset:                     {dataset_path.name}")
-    print(f"Total Test Cases:            {total_cases}")
-    print(f"True Positives (TP):         {tp}")
-    print(f"True Negatives (TN):         {tn}")
-    print(f"False Positives (FP):        {fp}")
-    print(f"False Negatives (FN):        {fn}")
-    print("-" * 65)
-    print(f"Accuracy:                    {accuracy * 100:.2f}%")
-    print(f"Precision:                   {precision * 100:.2f}%")
-    print(f"Recall:                      {recall * 100:.2f}%")
-    print(f"F1-Score:                    {f1:.4f}")
-    print(f"False Positive Rate (FPR):   {fpr * 100:.2f}%")
-    print(f"Review Rate:                 {review_rate * 100:.2f}%")
-    print(f"Reason Coverage:             {reason_coverage_rate:.2f}%")
-    print("-" * 65)
-    print(f"Algorithm Latency (P50):     {latency_p50:.2f} us")
-    print(f"Algorithm Latency (P95):     {latency_p95:.2f} us")
-    print(f"Algorithm Latency (Mean):    {latency_mean:.2f} us")
-    print("=" * 65)
-
-    report_content = f"""# Evaluation Report — MoMo SafePay Guard
-Dataset: `{dataset_path.name}` ({total_cases} synthetic scenarios)
-
-## 1. Key Performance Metrics
-
-| Metric | Measured Value | Benchmark Target | Industry Standard |
-| :--- | :---: | :---: | :--- |
-| Precision | {precision * 100:.2f}% | >= 85.0% | FinTech Tier-1 (> 85%) |
-| Recall | {recall * 100:.2f}% | >= 90.0% | Zero-Fraud Miss Target (> 90%) |
-| F1-Score | {f1:.4f} | >= 0.8500 | Balanced Decision Quality |
-| False Positive Rate (FPR) | {fpr * 100:.2f}% | <= 6.0% | Friction Budget (< 6%) |
-| Reason Coverage | {reason_coverage_rate:.2f}% | 100.0% | Explainable AI Requirement |
-| Decision Latency (P95) | {latency_p95:.2f} us | < 50.0 ms | Sub-millisecond Execution |
-
-## 2. Confusion Matrix
-
-```text
-                 Predicted Positive    Predicted Negative
-Actual Positive:      TP = {tp:<3}              FN = {fn:<3}
-Actual Negative:      FP = {fp:<3}              TN = {tn:<3}
-```
-
-## 3. Scenario Group Breakdown
-
-| Group | Total | Exact Policy Match | Match Rate |
-| :--- | :---: | :---: | :---: |
-"""
-    for grp, st in group_stats.items():
-        pct = (st["correct_action"] / st["total"]) * 100
-        report_content += f"| `{grp}` | {st['total']} | {st['correct_action']} | {pct:.1f}% |\n"
-
-    report_content += f"""
-## 4. Error & Edge-Case Analysis
-Identified edge cases: {len(errors)} cases
-
-"""
-    if errors:
-        for err in errors:
-            report_content += f"- Case `{err['id']}` ({err['type']}):\n"
-            report_content += f"  - Score: {err['score']} | Predicted: `{err['predicted']}` | Expected: `{err['expected']}`\n"
-            report_content += f"  - Triggered reasons: {', '.join(err['reasons'])}\n"
-            report_content += f"  - Note: {err['note']}\n\n"
-    else:
-        report_content += "No misclassified cases in test suite.\n"
-
-    report_content += """
-## 5. Methodology & Scale Disclaimer
-Results benchmarked on a 1,000-sample synthetic test suite simulating realistic Vietnamese digital payment distributions (70% legitimate, 15% mule networks, 10% phishing vectors, 5% edge cases). Does not represent live MoMo production ledgers.
-"""
-
-    with open(report_path, "w", encoding="utf-8") as f:
-        f.write(report_content)
-    print(f"Report exported to: {report_path}")
+        dataset_path = Path(__file__).parent / "data" / "transactions.json"
+    dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+    report = evaluate_dataset(dataset)
+    REPORT_PATH.write_text(_render_report(report, dataset_path.name), encoding="utf-8")
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    (RESULTS_DIR / "predictions.json").write_text(
+        json.dumps(report["predictions"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    metrics = {key: value for key, value in report.items() if key not in {"predictions", "policy_action_errors", "fraud_errors", "group_stats"}}
+    (RESULTS_DIR / "metrics.json").write_text(
+        json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(json.dumps(metrics, ensure_ascii=False, indent=2))
+    return report
 
 
 if __name__ == "__main__":
