@@ -77,12 +77,27 @@ def test_unknown_audit_returns_404():
 
 
 def test_cors_allows_frontend_origin():
-    response = client.options(
-        "/api/simulator/transactions/execute",
-        headers={
-            "Origin": "http://localhost:5173",
-            "Access-Control-Request-Method": "POST",
-        },
-    )
-    assert response.status_code == 200
-    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+    for origin in [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://[::]:5173",
+        "http://[::1]:5173",
+    ]:
+        response = client.options(
+            "/api/simulator/transactions",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+                "Access-Control-Request-Private-Network": "true",
+            },
+        )
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == origin
+        assert response.headers.get("access-control-allow-private-network") == "true"
+
+
+def test_root_serves_frontend_ui():
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "SafePay Pulse" in res.text
