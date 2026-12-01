@@ -1,0 +1,200 @@
+# A_TASK — Nhật ký công việc Người A (Backend/Risk/Evaluation)
+
+**Dự án:** MoMo SafePay Guard  
+**Nhánh tổng hợp:** `test/eval-dataset`  
+**Phạm vi:** simulator, contract backend, risk engine, policy, audit, dispute API, evaluation  
+**Cập nhật:** 01/12/2026
+
+> Tài liệu này là nhật ký đầy đủ theo timeline. Mỗi ngày ghi: mục tiêu, việc đã làm, lý do, bằng chứng, giới hạn và việc còn lại. Đây là prototype dùng dữ liệu synthetic; không kết nối payment ledger thật.
+
+## 0. Nguyên tắc kỹ thuật chung
+
+- Backend là nguồn sự thật cho transaction status, risk decision và dispute transition.
+- Risk engine rule-based, giải thích được bằng `reasons[]`.
+- Audit/dispute hiện lưu in-memory; restart process sẽ mất dữ liệu.
+- Không giữ, hoàn tiền hoặc khóa merchant thật.
+- Mọi thay đổi contract phải cập nhật code, test, fixture và tài liệu cùng lúc.
+
+## 1. Ngày 27/11 — Scaffold, simulator và contract
+
+### Mục tiêu
+
+Tạo event/payment simulator và contract chung để frontend có thể phát triển độc lập với payment platform thật.
+
+### Đã làm
+
+- Tạo FastAPI app và `GET /health`.
+- Tạo schema `TransactionCreate`, `PaymentCreatedEvent`, `Transaction`, `RiskSignals`.
+- Tạo `POST /api/simulator/transactions` để sinh `payment.created` với transaction ID duy nhất.
+- Tạo `POST /api/webhooks/payment-created` để validate event name và payload.
+- Validate amount dương, trường bắt buộc và kiểu dữ liệu bằng Pydantic.
+- Tạo 5 fixture cơ bản tại `eval/data/transactions.json`.
+- Viết test schema, simulator và webhook.
+
+### Vì sao làm như vậy
+
+Simulator thay thế payment platform thật trong prototype, giúp test lặp lại được và tránh phụ thuộc database/payment ledger. Contract được khóa sớm để frontend và backend không tự phát triển lệch field hoặc trạng thái.
+
+### Bằng chứng
+
+- `backend/simulator/`
+- `backend/tests/test_simulator.py`
+- `eval/data/transactions.json`
+- `backend/main.py`
+
+### Giới hạn
+
+Transaction store là in-memory; chưa có persistence, authentication hoặc webhook signature verification production.
+
+## 2. Ngày 28/11 — Risk engine, policy và explainability
+
+### Mục tiêu
+
+Tính điểm rủi ro từ signal và trả quyết định có lý do để Risk Operations hiển thị được.
+
+### Đã làm
+
+- `NEW_RECIPIENT`: +18.
+- `HIGH_INFLOW_VELOCITY`: +28.
+- `RAPID_WITHDRAWAL`: +24.
+- `EXTERNAL_QR_OR_LINK`: +16.
+- Score cap ở 100.
+- Tách `choose_band()` và `choose_action()` trong `backend/risk/policy.py`.
+- Giữ policy version `v0.1.0`.
+- `evaluate_event()` trả score, band, action, reasons và policy version.
+- Bổ sung test threshold, reason và action boundary.
+
+### Mapping hiện tại
+
+```text
+0–19   → low_risk
+20–39  → cooling_off
+40–69  → review_required
+70–100 → hold_for_review
+```
+
+`risk_band` là mức severity; `policy_action` là hành động vận hành, vì vậy một score có thể có band `low_risk` nhưng action `cooling_off`.
+
+### Vì sao làm như vậy
+
+Rule-based scoring phù hợp prototype vì dễ giải thích, dễ kiểm tra và chưa giả vờ là model production. Tách band/action giúp UI phân biệt mức rủi ro với biện pháp xử lý.
+
+### Bằng chứng
+
+- `backend/risk/engine.py`
+- `backend/risk/policy.py`
+- `backend/risk/service.py`
+- `backend/tests/test_risk.py`
+
+### Giới hạn
+
+Weights và thresholds chưa được hiệu chỉnh bằng dữ liệu production hoặc nhãn độc lập.
+
+## 3. Ngày 29/11 — Transaction execution, audit và dispute backend
+
+### Mục tiêu
+
+Nối risk decision với transaction status và tạo dispute state machine transaction-level.
+
+### Đã làm
+
+- Execute transaction theo policy action:
+  - `low_risk` → `payment_completed`;
+  - `review_required` → `payment_completed`;
+  - `cooling_off` → `cooling_off`;
+  - `hold_for_review` → `held_for_review`;
+  - cancel → `rejected`.
+- Audit in-memory và idempotency fingerprint cho risk pipeline.
+- Replay cùng payload trả lại kết quả cũ; cùng transaction ID nhưng payload khác trả `409`.
+- Dispute chỉ tạo được với transaction tồn tại và status `payment_completed`.
+- Enforce state machine:
+
+```text
+dispute_opened
+→ evidence_requested
+→ evidence_received
+→ review_pending
+→ released hoặc refunded
+```
+
+- Thêm các endpoint `request-evidence`, `evidence`, `submit-review`, `resolve`.
+- Chặn transition sai và thao tác sau khi dispute đóng.
+
+### Vì sao làm như vậy
+
+Transaction-level gating ngăn mở dispute cho giao dịch chưa hoàn tất. State machine tập trung validation ở backend để frontend không thể tự tạo trạng thái hợp lệ giả.
+
+### Bằng chứng
+
+- `backend/simulator/service.py`
+- `backend/audit/service.py`
+- `backend/dispute/service.py`
+- `backend/dispute/router.py`
+- `backend/tests/test_dispute.py`
+- `backend/tests/test_integration.py`
+
+### Giới hạn
+
+Audit và dispute chưa persistent; chưa có auth/role cho CSKH; evidence URL chưa upload/verify file thật.
+
+## 4. Ngày 30/11 — Frontend integration và synthetic evaluation
+
+### Mục tiêu
+
+Chạy end-to-end demo và đo policy trên fixture synthetic.
+
+### Đã làm
+
+- Frontend gọi simulator, risk API, execute API và dispute API thật.
+- Chỉ transaction `payment_completed` mới bật mở dispute.
+- Thêm timeout, lỗi API và fallback risk mock rõ ràng.
+- Tạo evaluator 5 fixture tại `eval/run_evaluation.py`.
+- Tạo dataset benchmark 1000 case và generator từ phần Người A.
+- Sinh `eval/results/metrics.json`, `predictions.json` và `eval/EVAL_REPORT.md`.
+
+### Vấn đề phát hiện cần hoàn thiện
+
+- `eval/run_evaluation.py` và `eval/evaluate.py` đang dùng hai định nghĩa positive khác nhau.
+- Dataset 1000 của Người A dùng signal phẳng, không cùng contract `transaction.signals` với dataset 5 case.
+- Error report của `eval/evaluate.py` có thể gắn FP/FN theo fraud label trong khi expected/predicted action vẫn giống nhau.
+- Cần tách fraud-detection metrics khỏi policy-action metrics trước báo cáo cuối.
+
+### Vì sao làm như vậy
+
+Đánh giá trực tiếp risk engine giúp kết quả nhanh và tái lập, nhưng phải ghi rõ đây là synthetic-only và không phải latency end-to-end production.
+
+### Bằng chứng
+
+- `eval/run_evaluation.py`
+- `eval/evaluate.py`
+- `eval/generate_dataset.py`
+- `eval/test_run_evaluation.py`
+- `eval/data/transactions_1000.json`
+- `eval/EVAL_REPORT.md`
+
+### Metrics hiện tại
+
+Bộ 5 fixture khớp 5/5 expected actions. Benchmark 1000 case của Người A báo recall 81.13%, precision 86%, FPR 4.76%; các số này chưa được coi là production quality vì còn khác định nghĩa positive/schema.
+
+## 5. Ngày 01/12 — Freeze và bàn giao cuối
+
+### Mục tiêu chưa hoàn tất
+
+- Chốt một contract evaluation thống nhất.
+- Chuẩn hóa dataset 1000 về `transaction.signals` hoặc thêm adapter có test và tài liệu.
+- Sửa error classification và regenerate report.
+- Kiểm tra duplicate/idempotency, audit và transaction status bằng test cuối.
+- Freeze API/policy contract, chạy clean-environment checks.
+- Bàn giao tài liệu này cùng `B_TASK.md`.
+
+### Definition of Done
+
+- [ ] Không còn merge marker.
+- [ ] Full test, compile và frontend syntax pass.
+- [ ] Dataset 5/1000 dùng contract thống nhất.
+- [ ] Fraud metrics và policy metrics được tách rõ.
+- [ ] FP/FN report đúng định nghĩa.
+- [ ] API contract khớp code.
+- [ ] README có lệnh chạy và prototype disclaimer.
+- [ ] Browser smoke test ba scenario pass.
+- [ ] Working tree sạch sau commit cuối.
