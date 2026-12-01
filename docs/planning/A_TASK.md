@@ -198,3 +198,45 @@ Bộ 5 fixture khớp 5/5 expected actions. Benchmark 1000 case của Người A
 - [ ] README có lệnh chạy và prototype disclaimer.
 - [ ] Browser smoke test ba scenario pass.
 - [ ] Working tree sạch sau commit cuối.
+
+## 6. Giai đoạn 2 — Chuẩn hóa evaluation sau merge
+
+### Đã hoàn thành
+
+- Chuẩn hóa `eval/generate_dataset.py` để mọi fixture 1000 case dùng `transaction.signals`, cùng contract với `TransactionCreate` và bộ 5 fixture.
+- Refactor `eval/evaluate.py` để validate schema trước khi chấm điểm.
+- Tách fraud-detection metrics khỏi policy-action metrics:
+  - fraud positive theo `label == fraudulent`;
+  - predicted fraud theo action `review_required` hoặc `hold_for_review`;
+  - policy match theo `actual_action == expected_action`.
+- Tách `fraud_errors` và `policy_action_errors`; policy error chỉ xuất hiện khi action thực tế khác expected action.
+- Loại wording benchmark production/industry; report hiện ghi rõ synthetic-only, không có production labels/held-out set.
+- Regenerate dataset, `eval/EVAL_REPORT.md`, `eval/results/metrics.json` và `eval/results/predictions.json`.
+- Thêm `eval/test_evaluate.py` cho schema, fraud mismatch, policy mismatch và dataset rỗng.
+
+### Kết quả hiện tại
+
+```text
+Dataset: 1000 synthetic cases
+Fraud accuracy: 91.50%
+Fraud precision: 86.00%
+Fraud recall: 81.13%
+Fraud F1: 83.50%
+Fraud false-positive rate: 4.76%
+Policy exact-action accuracy: 80.00%
+Policy action mismatches: 200
+Reason coverage: 100.00%
+Synthetic-only: true
+```
+
+### Diễn giải mismatch
+
+- `legitimate_new_recipient` có expected `cooling_off`, trong khi policy hiện tại tính score 18 và chọn `low_risk`.
+- Một phần `external_qr_phishing` có expected `review_required`, trong khi score 34 chọn `cooling_off`.
+- Các mismatch được giữ lại để phản ánh khác biệt giữa fixture expectation và policy hiện tại; chưa đổi threshold/weights chỉ để làm metrics đẹp hơn.
+
+### Việc còn lại sau giai đoạn 2
+
+- Rà soát và chốt với chủ dự án whether expected action của các nhóm mismatch là chủ ý hay cần thay đổi policy.
+- Không dùng các metrics synthetic này làm production claim.
+- Cập nhật error analysis chính thức ở giai đoạn tiếp theo.
