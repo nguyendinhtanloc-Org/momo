@@ -240,3 +240,29 @@ Synthetic-only: true
 - Rà soát và chốt với chủ dự án whether expected action của các nhóm mismatch là chủ ý hay cần thay đổi policy.
 - Không dùng các metrics synthetic này làm production claim.
 - Cập nhật error analysis chính thức ở giai đoạn tiếp theo.
+
+## 7. Giai đoạn 3 — Kiểm tra backend contract và state machine
+
+### Đã làm
+
+- Bổ sung `StrictBool` cho các risk signal để payload như `"yes"` không bị Pydantic ép thành `true`.
+- Bổ sung test contract boundary cho party ID rỗng, signal sai kiểu, transaction ID duy nhất, transaction không tồn tại, policy action không hợp lệ và execute lặp.
+- Rà soát idempotency audit: replay webhook cùng payload không tạo decision audit trùng; transaction ID cùng payload khác trả `409`.
+- Xác nhận mapping execute: `low_risk/review_required → payment_completed`, `cooling_off → cooling_off`, `hold_for_review → held_for_review`, `cancel → rejected`.
+- Xác nhận dispute creation/state machine và router mapping hiện có qua integration/dispute tests.
+- Xác nhận OpenAPI có đủ 7 route dispute (GET list/detail và 5 POST action/lifecycle routes).
+
+### Bằng chứng
+
+```text
+backend contract/idempotency/dispute tests: 14 passed
+full regression: 19 passed
+compileall: pass
+git diff --check: pass
+```
+
+### Giới hạn còn lại
+
+- Audit và transaction/dispute store vẫn in-memory.
+- Unknown policy action hiện được FastAPI/Pydantic trả `422` vì query parameter là Literal; đây là validation error hợp lệ, cần giữ đồng bộ với API contract.
+- Chưa có audit event riêng cho từng dispute transition; frontend audit timeline vẫn cần được phân biệt với audit backend.
