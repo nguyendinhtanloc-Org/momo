@@ -124,10 +124,12 @@
         ].map(([type, message], index) => `<li><strong>10:00:0${index}</strong> — ${escapeHtml(type)}<br><span class="muted">${escapeHtml(message)}</span></li>`).join('');
         state.dispute = null;
         const canDispute = state.transaction?.status === 'payment_completed';
-        byId('support-result').innerHTML = canDispute
+        byId('support-result').innerHTML = canDispute && !state.usingFallback
           ? `<p class="muted">Giao dịch ${escapeHtml(event.transaction_id)} đã hoàn tất. Có thể mở dispute qua API thật.</p>`
-          : `<p class="error">Chưa thể mở dispute: giao dịch hiện ở trạng thái ${escapeHtml(state.transaction?.status || 'unknown')}.</p>`;
-        document.querySelector('[data-dispute-action="open"]').disabled = !canDispute;
+          : `<p class="error">Chưa thể mở dispute: ${state.usingFallback ? 'đang hiển thị fallback, chưa có transaction backend.' : `giao dịch hiện ở trạng thái ${escapeHtml(state.transaction?.status || 'unknown')}`}</p>`;
+        document.querySelectorAll('[data-dispute-action]').forEach((button) => {
+          button.disabled = !canDispute || state.usingFallback;
+        });
         byId('dispute-actions').classList.remove('hidden');
       }
 
@@ -190,6 +192,8 @@
       function mockDecision(key, apiError) {
         const scenario = getScenario(key);
         state.event = { ...scenario.transaction, event: 'payment.created', transaction_id: scenario.decision.transaction_id, created_at: new Date().toISOString() };
+        state.transaction = null;
+        state.dispute = null;
         state.decision = scenario.decision;
         state.usingFallback = true;
         byId('user-status').className = 'fallback';

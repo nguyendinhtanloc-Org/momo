@@ -178,3 +178,36 @@ Chưa có browser automation; test frontend chủ yếu source-level, Node synta
 - [ ] Có disclaimer prototype rõ ràng.
 - [ ] Browser smoke test và full regression pass.
 - [ ] Working tree sạch sau commit cuối.
+
+## 6. Giai đoạn 4 — Fallback, browser smoke test và demo cuối
+
+### Đã làm
+
+- Kiểm tra `frontend/mock/scenarios.js` bằng `node --check`.
+- Kiểm tra inline JavaScript trong `frontend/index.html` bằng Node syntax check.
+- Sửa fallback risk: khi backend lỗi, `state.transaction` và `state.dispute` được đặt về null, không coi mock là transaction backend.
+- Khi fallback đang hiển thị hoặc transaction không ở `payment_completed`, toàn bộ nút dispute bị khóa.
+- Xác nhận không còn dòng tự gán `state.dispute.status` để giả lập transition khi API lỗi.
+- Chạy source smoke tests, full regression, compileall và `git diff --check`.
+
+### Bằng chứng
+
+```text
+scripts/test_frontend_dispute.py: 2 passed
+inline JS + scenarios.js syntax: pass
+full regression: 24 passed
+compileall: pass
+git diff --check: pass
+```
+
+### Checklist smoke test trong browser (chủ dự án chạy)
+
+- [ ] `curl http://127.0.0.1:8000/health` trả `ok`, static server trả HTTP 200.
+- [ ] Scenario low-risk: score 0, status `payment_completed`, mở dispute được.
+- [ ] Scenario QR (score 34): status `cooling_off`, mọi nút dispute bị khóa.
+- [ ] Scenario mule (score 70): status `held_for_review`, mọi nút dispute bị khóa.
+- [ ] Flow dispute release: `dispute_opened → evidence_requested → evidence_received → review_pending → released`.
+- [ ] Flow dispute refund: tương tự, trạng thái cuối `refunded`.
+- [ ] Tắt backend: risk fallback hiển thị, tất cả dispute action bị khóa, không có error uncaught.
+- [ ] Viewport ~390px: không có horizontal overflow.
+- [ ] Console không có uncaught error hoặc CORS error khi backend chạy.
