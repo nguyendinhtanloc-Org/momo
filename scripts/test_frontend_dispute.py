@@ -18,3 +18,15 @@ def test_dispute_only_offered_for_completed_transactions():
     assert "state.transaction" in source
     assert "payment_completed" in source
     assert "Chưa thể mở dispute" in source
+
+
+def test_transfer_shell_warning_graph_and_golden_path_invariants():
+    source = FRONTEND.read_text(encoding="utf-8")
+    assert "Ví SafePay Demo" in source
+    assert "Đây là số dư mô phỏng, không phải tài khoản tiền thật" in source
+    assert "Chạy demo bảo vệ người dùng" in source
+    assert "Khoan chuyển tiền" in source
+    assert "/api/documents/analyze" in source
+    assert "risk-graph" in source
+    assert "cskh-summary" in source
+    assert "Đặt lại demo" in source
