@@ -7,7 +7,10 @@ router = APIRouter(prefix="/api/disputes", tags=["Disputes"])
 
 @router.post("", response_model=Dispute)
 def create_dispute(payload: DisputeCreate):
-    return DisputeService.create_dispute(payload)
+    try:
+        return DisputeService.create_dispute(payload)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("", response_model=list[Dispute])

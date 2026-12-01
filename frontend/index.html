@@ -179,6 +179,7 @@
         const scenario = getScenario(key);
         const event = await postWithTimeout(`${API_BASE}/api/simulator/transactions`, scenario.transaction);
         const decision = await postWithTimeout(`${API_BASE}/api/risk/score`, event);
+        await postWithTimeout(`${API_BASE}/api/simulator/transactions/${event.transaction_id}/execute?policy_action=${decision.policy_action}`, { action: 'confirm' }).catch(() => {});
         state.event = event;
         state.decision = decision;
         state.usingFallback = false;

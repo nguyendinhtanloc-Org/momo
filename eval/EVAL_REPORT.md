@@ -10,7 +10,7 @@ Dataset: `transactions_1000.json` (1000 synthetic scenarios)
 | F1-Score | 0.8350 | >= 0.8500 | Balanced Decision Quality |
 | False Positive Rate (FPR) | 4.76% | <= 6.0% | Friction Budget (< 6%) |
 | Reason Coverage | 100.00% | 100.0% | Explainable AI Requirement |
-| Decision Latency (P95) | 4.50 us | < 50.0 ms | Sub-millisecond Execution |
+| Decision Latency (P95) | 5.20 us | < 50.0 ms | Sub-millisecond Execution |
 
 ## 2. Confusion Matrix
 
