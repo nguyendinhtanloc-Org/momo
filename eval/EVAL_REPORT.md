@@ -20,8 +20,8 @@ Positive label is `label == fraudulent`; predicted positive means action is `rev
 
 | Metric | Value |
 |---|---:|
-| Exact action accuracy | 0.8000 |
-| Action mismatches | 200 |
+| Exact action accuracy | 1.0000 |
+| Action mismatches | 0 |
 | Review rate | 0.2500 |
 | Reason coverage | 1.0000 |
 
@@ -32,14 +32,14 @@ Policy errors are only cases where `actual_action != expected_action`; fraud cla
 | Group | Total | Action matches | Accuracy |
 |---|---:|---:|---:|
 | `legitimate_familiar` | 550 | 550 | 1.0000 |
-| `external_qr_phishing` | 100 | 50 | 0.5000 |
+| `external_qr_phishing` | 100 | 100 | 1.0000 |
 | `edge_cases` | 50 | 50 | 1.0000 |
 | `suspected_mule` | 150 | 150 | 1.0000 |
-| `legitimate_new_recipient` | 150 | 0 | 0.0000 |
+| `legitimate_new_recipient` | 150 | 150 | 1.0000 |
 
 ## Latency
 
-Local risk-engine latency: mean `2.00 us`, P50 `1.08 us`, P95 `2.33 us`, max `614.46 us`.
+Local risk-engine latency: mean `1.81 us`, P50 `1.00 us`, P95 `2.21 us`, max `486.75 us`.
 This excludes HTTP, CORS, network, database and browser rendering.
 
 ## Limitations
@@ -49,4 +49,4 @@ This excludes HTTP, CORS, network, database and browser rendering.
 - No production data, drift analysis, calibration study or held-out validation set is used.
 - Results must not be presented as production fraud detection performance.
 
-Policy-action errors recorded for inspection: `10` (first 10). Fraud classification errors recorded separately: `10` (first 10).
+Policy-action errors recorded for inspection: `0` (first 10). Fraud classification errors recorded separately: `10` (first 10).
