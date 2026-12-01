@@ -1,6 +1,7 @@
 import os
 
 from fastapi import FastAPI, HTTPException
+from typing import Literal
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.dispute.router import router as dispute_router
@@ -105,7 +106,9 @@ def get_transaction_by_id(transaction_id: str) -> Transaction:
 
 @app.post("/api/simulator/transactions/{transaction_id}/execute", response_model=Transaction)
 def execute_transaction_by_id(
-    transaction_id: str, payload: TransactionConfirm, policy_action: str = "low_risk"
+    transaction_id: str,
+    payload: TransactionConfirm,
+    policy_action: Literal["low_risk", "review_required", "cooling_off", "hold_for_review"] = "low_risk",
 ) -> Transaction:
     try:
         return execute_simulator_transaction(transaction_id, payload.action, policy_action)
