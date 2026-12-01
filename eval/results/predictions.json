@@ -1,0 +1,90 @@
+[
+  {
+    "id": "legitimate-familiar-001",
+    "label": "legitimate",
+    "expected_action": "low_risk",
+    "actual_action": "low_risk",
+    "risk_score": 0,
+    "risk_band": "low_risk",
+    "correct": true,
+    "reasons": [],
+    "latency_ms": 0.0112
+  },
+  {
+    "id": "legitimate-new-shop-001",
+    "label": "legitimate_new_recipient",
+    "expected_action": "low_risk",
+    "actual_action": "low_risk",
+    "risk_score": 18,
+    "risk_band": "low_risk",
+    "correct": true,
+    "reasons": [
+      {
+        "code": "NEW_RECIPIENT",
+        "weight": 18,
+        "evidence": "Người nhận chưa từng giao dịch với người gửi"
+      }
+    ],
+    "latency_ms": 0.005
+  },
+  {
+    "id": "mule-001",
+    "label": "suspected_mule",
+    "expected_action": "hold_for_review",
+    "actual_action": "hold_for_review",
+    "risk_score": 70,
+    "risk_band": "high_risk",
+    "correct": true,
+    "reasons": [
+      {
+        "code": "NEW_RECIPIENT",
+        "weight": 18,
+        "evidence": "Người nhận chưa từng giao dịch với người gửi"
+      },
+      {
+        "code": "HIGH_INFLOW_VELOCITY",
+        "weight": 28,
+        "evidence": "Người nhận có nhiều nguồn tiền mới trong thời gian ngắn"
+      },
+      {
+        "code": "RAPID_WITHDRAWAL",
+        "weight": 24,
+        "evidence": "Tiền có dấu hiệu được rút nhanh sau khi nhận"
+      }
+    ],
+    "latency_ms": 0.0039
+  },
+  {
+    "id": "triangular-shop-001",
+    "label": "triangular_dispute",
+    "expected_action": "cooling_off",
+    "actual_action": "cooling_off",
+    "risk_score": 34,
+    "risk_band": "low_risk",
+    "correct": true,
+    "reasons": [
+      {
+        "code": "NEW_RECIPIENT",
+        "weight": 18,
+        "evidence": "Người nhận chưa từng giao dịch với người gửi"
+      },
+      {
+        "code": "EXTERNAL_QR_OR_LINK",
+        "weight": 16,
+        "evidence": "Giao dịch bắt đầu từ QR hoặc liên kết ngoài luồng quen thuộc"
+      }
+    ],
+    "latency_ms": 0.0023
+  },
+  {
+    "id": "insufficient-001",
+    "label": "insufficient_data",
+    "expected_action": "low_risk",
+    "actual_action": "low_risk",
+    "risk_score": 0,
+    "risk_band": "low_risk",
+    "correct": true,
+    "reasons": [],
+    "latency_ms": 0.0012
+  }
+]
