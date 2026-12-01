@@ -1,72 +1,36 @@
 [
-  {
-    "id": "legitimate-familiar-001",
-    "label": "legitimate",
-    "expected_action": "low_risk",
-    "transaction": {
-      "sender_id": "user-1",
-      "recipient_id": "friend-1",
-      "amount": 200000,
-      "new_recipient": false,
-      "high_inflow_velocity": false,
-      "rapid_withdrawal": false,
-      "external_qr_or_link": false
-    }
-  },
-  {
-    "id": "legitimate-new-shop-001",
-    "label": "legitimate_new_recipient",
-    "expected_action": "cooling_off",
-    "transaction": {
-      "sender_id": "user-1",
-      "recipient_id": "shop-1",
-      "amount": 500000,
-      "new_recipient": true,
-      "high_inflow_velocity": false,
-      "rapid_withdrawal": false,
-      "external_qr_or_link": false
-    }
-  },
-  {
-    "id": "mule-001",
-    "label": "suspected_mule",
-    "expected_action": "hold_for_review",
-    "transaction": {
-      "sender_id": "user-1",
-      "recipient_id": "recipient-1",
-      "amount": 5000000,
-      "new_recipient": true,
-      "high_inflow_velocity": true,
-      "rapid_withdrawal": true,
-      "external_qr_or_link": false
-    }
-  },
-  {
-    "id": "triangular-shop-001",
-    "label": "triangular_dispute",
-    "expected_action": "review_required",
-    "transaction": {
-      "sender_id": "user-2",
-      "recipient_id": "shop-2",
-      "amount": 3000000,
-      "new_recipient": true,
-      "high_inflow_velocity": false,
-      "rapid_withdrawal": false,
-      "external_qr_or_link": true
-    }
-  },
-  {
-    "id": "insufficient-001",
-    "label": "insufficient_data",
-    "expected_action": "low_risk",
-    "transaction": {
-      "sender_id": "user-3",
-      "recipient_id": "unknown-1",
-      "amount": 100000,
-      "new_recipient": false,
-      "high_inflow_velocity": false,
-      "rapid_withdrawal": false,
-      "external_qr_or_link": false
-    }
-  }
+  {"id": "legit-fam-01", "group": "legitimate_familiar", "label": "legitimate", "expected_action": "low_risk", "transaction": {"sender_id": "u1", "recipient_id": "mom", "amount": 2000000, "new_recipient": false, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "legit-fam-02", "group": "legitimate_familiar", "label": "legitimate", "expected_action": "low_risk", "transaction": {"sender_id": "u2", "recipient_id": "friend_lunch", "amount": 55000, "new_recipient": false, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "legit-fam-03", "group": "legitimate_familiar", "label": "legitimate", "expected_action": "low_risk", "transaction": {"sender_id": "u3", "recipient_id": "landlord", "amount": 4500000, "new_recipient": false, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "legit-fam-04", "group": "legitimate_familiar", "label": "legitimate", "expected_action": "low_risk", "transaction": {"sender_id": "u4", "recipient_id": "colleague", "amount": 120000, "new_recipient": false, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "legit-fam-05", "group": "legitimate_familiar", "label": "legitimate", "expected_action": "low_risk", "transaction": {"sender_id": "u5", "recipient_id": "sister", "amount": 1000000, "new_recipient": false, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "legit-fam-06", "group": "legitimate_familiar", "label": "legitimate", "expected_action": "low_risk", "transaction": {"sender_id": "u6", "recipient_id": "coffee_shop", "amount": 45000, "new_recipient": false, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+
+  {"id": "legit-new-01", "group": "legitimate_new_recipient", "label": "legitimate", "expected_action": "cooling_off", "transaction": {"sender_id": "u1", "recipient_id": "new_flower_shop", "amount": 350000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "legit-new-02", "group": "legitimate_new_recipient", "label": "legitimate", "expected_action": "cooling_off", "transaction": {"sender_id": "u2", "recipient_id": "wedding_gift", "amount": 1000000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "legit-new-03", "group": "legitimate_new_recipient", "label": "legitimate", "expected_action": "cooling_off", "transaction": {"sender_id": "u3", "recipient_id": "new_bookstore", "amount": 250000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "legit-new-04", "group": "legitimate_new_recipient", "label": "legitimate", "expected_action": "cooling_off", "transaction": {"sender_id": "u4", "recipient_id": "market_groceries", "amount": 180000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "legit-new-05", "group": "legitimate_new_recipient", "label": "legitimate", "expected_action": "cooling_off", "transaction": {"sender_id": "u5", "recipient_id": "tutor_fee", "amount": 1500000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "legit-new-06", "group": "legitimate_new_recipient", "label": "legitimate", "expected_action": "cooling_off", "transaction": {"sender_id": "u6", "recipient_id": "craft_maker", "amount": 500000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+
+  {"id": "mule-scam-01", "group": "suspected_mule", "label": "fraudulent", "expected_action": "hold_for_review", "transaction": {"sender_id": "v1", "recipient_id": "mule_01", "amount": 15000000, "new_recipient": true, "high_inflow_velocity": true, "rapid_withdrawal": true, "external_qr_or_link": false}},
+  {"id": "mule-scam-02", "group": "suspected_mule", "label": "fraudulent", "expected_action": "hold_for_review", "transaction": {"sender_id": "v2", "recipient_id": "mule_02", "amount": 28000000, "new_recipient": true, "high_inflow_velocity": true, "rapid_withdrawal": true, "external_qr_or_link": false}},
+  {"id": "mule-scam-03", "group": "suspected_mule", "label": "fraudulent", "expected_action": "hold_for_review", "transaction": {"sender_id": "v3", "recipient_id": "mule_03", "amount": 9500000, "new_recipient": true, "high_inflow_velocity": true, "rapid_withdrawal": true, "external_qr_or_link": false}},
+  {"id": "mule-scam-04", "group": "suspected_mule", "label": "fraudulent", "expected_action": "hold_for_review", "transaction": {"sender_id": "v4", "recipient_id": "mule_04", "amount": 50000000, "new_recipient": true, "high_inflow_velocity": true, "rapid_withdrawal": true, "external_qr_or_link": false}},
+  {"id": "mule-scam-05", "group": "suspected_mule", "label": "fraudulent", "expected_action": "hold_for_review", "transaction": {"sender_id": "v5", "recipient_id": "mule_05", "amount": 12000000, "new_recipient": true, "high_inflow_velocity": true, "rapid_withdrawal": true, "external_qr_or_link": false}},
+  {"id": "mule-scam-06", "group": "suspected_mule", "label": "fraudulent", "expected_action": "hold_for_review", "transaction": {"sender_id": "v6", "recipient_id": "mule_06", "amount": 35000000, "new_recipient": true, "high_inflow_velocity": true, "rapid_withdrawal": true, "external_qr_or_link": false}},
+
+  {"id": "phish-qr-01", "group": "external_qr_phishing", "label": "fraudulent", "expected_action": "review_required", "transaction": {"sender_id": "u7", "recipient_id": "fake_promo", "amount": 500000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": true}},
+  {"id": "phish-qr-02", "group": "external_qr_phishing", "label": "fraudulent", "expected_action": "review_required", "transaction": {"sender_id": "u8", "recipient_id": "lottery_scam", "amount": 1200000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": true}},
+  {"id": "phish-qr-03", "group": "external_qr_phishing", "label": "fraudulent", "expected_action": "hold_for_review", "transaction": {"sender_id": "u9", "recipient_id": "telegram_task", "amount": 8000000, "new_recipient": true, "high_inflow_velocity": true, "rapid_withdrawal": true, "external_qr_or_link": true}},
+  {"id": "phish-qr-04", "group": "external_qr_phishing", "label": "fraudulent", "expected_action": "hold_for_review", "transaction": {"sender_id": "u10", "recipient_id": "impersonate_police", "amount": 20000000, "new_recipient": true, "high_inflow_velocity": true, "rapid_withdrawal": true, "external_qr_or_link": true}},
+  {"id": "phish-qr-05", "group": "external_qr_phishing", "label": "fraudulent", "expected_action": "review_required", "transaction": {"sender_id": "u11", "recipient_id": "fake_tax_app", "amount": 3000000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": true}},
+  {"id": "phish-qr-06", "group": "external_qr_phishing", "label": "fraudulent", "expected_action": "review_required", "transaction": {"sender_id": "u12", "recipient_id": "fake_bill_charge", "amount": 1500000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": true}},
+
+  {"id": "edge-case-01", "group": "edge_cases", "label": "legitimate", "expected_action": "review_required", "transaction": {"sender_id": "u13", "recipient_id": "crowdfunding_drive", "amount": 500000, "new_recipient": true, "high_inflow_velocity": true, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "edge-case-02", "group": "edge_cases", "label": "legitimate", "expected_action": "cooling_off", "transaction": {"sender_id": "u14", "recipient_id": "new_neighbor", "amount": 100000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "edge-case-03", "group": "edge_cases", "label": "legitimate", "expected_action": "low_risk", "transaction": {"sender_id": "u15", "recipient_id": "frequent_merchant", "amount": 80000, "new_recipient": false, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "edge-case-04", "group": "edge_cases", "label": "fraudulent", "expected_action": "review_required", "transaction": {"sender_id": "u16", "recipient_id": "suspicious_rush", "amount": 4900000, "new_recipient": false, "high_inflow_velocity": true, "rapid_withdrawal": true, "external_qr_or_link": false}},
+  {"id": "edge-case-05", "group": "edge_cases", "label": "legitimate", "expected_action": "cooling_off", "transaction": {"sender_id": "u17", "recipient_id": "first_time_charity", "amount": 200000, "new_recipient": true, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}},
+  {"id": "edge-case-06", "group": "edge_cases", "label": "legitimate", "expected_action": "low_risk", "transaction": {"sender_id": "u18", "recipient_id": "roommate", "amount": 1200000, "new_recipient": false, "high_inflow_velocity": false, "rapid_withdrawal": false, "external_qr_or_link": false}}
 ]

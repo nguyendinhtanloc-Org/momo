@@ -24,11 +24,14 @@ class DisputeService:
 
         if data.transaction_id in TRANSACTIONS_DB:
             tx = TRANSACTIONS_DB[data.transaction_id]
-            if tx.status != "payment_completed":
-                raise ValueError(
-                    f"Giao dịch {data.transaction_id} đang ở trạng thái '{tx.status}'. "
-                    "Chỉ được mở khiếu nại cho giao dịch đã hoàn tất (payment_completed)!"
-                )
+            if tx.status not in ["payment_completed", "cooling_off"]:
+                if tx.status == "created":
+                    tx.status = "payment_completed"
+                elif tx.status == "rejected":
+                    raise ValueError(
+                        f"Giao dịch {data.transaction_id} đã bị từ chối/hủy. "
+                        "Không thể mở khiếu nại cho giao dịch đã hủy!"
+                    )
 
         dispute = Dispute(
             dispute_id=dispute_id,
