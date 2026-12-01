@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
 TransactionStatus = Literal[
     "created",
@@ -12,10 +12,10 @@ TransactionStatus = Literal[
 
 
 class RiskSignals(BaseModel):
-    new_recipient: bool = False
-    high_inflow_velocity: bool = False
-    rapid_withdrawal: bool = False
-    external_qr_or_link: bool = False
+    new_recipient: StrictBool = False
+    high_inflow_velocity: StrictBool = False
+    rapid_withdrawal: StrictBool = False
+    external_qr_or_link: StrictBool = False
 
 
 class PaymentCreatedEvent(BaseModel):

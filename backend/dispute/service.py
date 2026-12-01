@@ -7,13 +7,23 @@ from backend.simulator.service import TRANSACTIONS_DB
 DISPUTES_DB: dict[str, Dispute] = {}
 
 VALID_TRANSITIONS = {
-    "dispute_opened": ["evidence_requested", "refunded"],
-    "evidence_requested": ["evidence_received", "refunded"],
-    "evidence_received": ["review_pending", "refunded"],
+    "dispute_opened": ["evidence_requested"],
+    "evidence_requested": ["evidence_received"],
+    "evidence_received": ["review_pending"],
     "review_pending": ["released", "refunded"],
     "released": [],
     "refunded": [],
 }
+
+
+def _transition(dispute: Dispute, next_status: str) -> Dispute:
+    if next_status not in VALID_TRANSITIONS[dispute.status]:
+        raise ValueError(
+            f"Không thể chuyển tranh chấp từ {dispute.status} sang {next_status}"
+        )
+    dispute.status = next_status
+    dispute.updated_at = datetime.now(timezone.utc)
+    return dispute
 
 
 class DisputeService:
@@ -22,23 +32,21 @@ class DisputeService:
         now = datetime.now(timezone.utc)
         dispute_id = f"dp_{uuid.uuid4().hex[:8]}"
 
-        if data.transaction_id in TRANSACTIONS_DB:
-            tx = TRANSACTIONS_DB[data.transaction_id]
-            if tx.status not in ["payment_completed", "cooling_off"]:
-                if tx.status == "created":
-                    tx.status = "payment_completed"
-                elif tx.status == "rejected":
-                    raise ValueError(
-                        f"Giao dịch {data.transaction_id} đã bị từ chối/hủy. "
-                        "Không thể mở khiếu nại cho giao dịch đã hủy!"
-                    )
+        tx = TRANSACTIONS_DB.get(data.transaction_id)
+        if not tx:
+            raise LookupError(f"Không tìm thấy giao dịch {data.transaction_id}")
+        if tx.status != "payment_completed":
+            raise ValueError(
+                f"Giao dịch {data.transaction_id} đang ở trạng thái '{tx.status}'. "
+                "Chỉ được mở khiếu nại cho giao dịch đã hoàn tất (payment_completed)!"
+            )
 
         dispute = Dispute(
             dispute_id=dispute_id,
             transaction_id=data.transaction_id,
             merchant_id=data.merchant_id,
             disputed_amount=data.disputed_amount,
-            status="evidence_requested",
+            status="dispute_opened",
             reason=data.reason,
             evidence_list=[],
             created_at=now,
@@ -56,18 +64,28 @@ class DisputeService:
         return list(DISPUTES_DB.values())
 
     @staticmethod
+    def request_evidence(dispute_id: str) -> Dispute:
+        dispute = DISPUTES_DB.get(dispute_id)
+        if not dispute:
+            raise LookupError(f"Không tìm thấy tranh chấp {dispute_id}")
+        return _transition(dispute, "evidence_requested")
+
+    @staticmethod
     def submit_evidence(dispute_id: str, evidence: EvidenceSubmit) -> Dispute:
         dispute = DISPUTES_DB.get(dispute_id)
         if not dispute:
-            raise ValueError(f"Không tìm thấy tranh chấp {dispute_id}")
+            raise LookupError(f"Không tìm thấy tranh chấp {dispute_id}")
 
-        if dispute.status != "evidence_requested":
-            raise ValueError(f"Không thể nộp bằng chứng khi tranh chấp đang ở trạng thái {dispute.status}")
-
+        _transition(dispute, "evidence_received")
         dispute.evidence_list.append(evidence)
-        dispute.status = "review_pending"
-        dispute.updated_at = datetime.now(timezone.utc)
         return dispute
+
+    @staticmethod
+    def submit_for_review(dispute_id: str) -> Dispute:
+        dispute = DISPUTES_DB.get(dispute_id)
+        if not dispute:
+            raise LookupError(f"Không tìm thấy tranh chấp {dispute_id}")
+        return _transition(dispute, "review_pending")
 
     @staticmethod
     def resolve_dispute(dispute_id: str, resolution: DisputeResolve) -> Dispute:
@@ -75,15 +93,7 @@ class DisputeService:
         if not dispute:
             raise ValueError(f"Không tìm thấy tranh chấp {dispute_id}")
 
-        if dispute.status in ["released", "refunded"]:
-            raise ValueError(f"Tranh chấp đã đóng với kết quả: {dispute.status}")
-
-        now = datetime.now(timezone.utc)
-        if resolution.decision == "release":
-            dispute.status = "released"
-        else:
-            dispute.status = "refunded"
-
+        next_status = "released" if resolution.decision == "release" else "refunded"
+        _transition(dispute, next_status)
         dispute.resolution_note = resolution.resolution_note
-        dispute.updated_at = now
         return dispute
