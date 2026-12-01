@@ -62,6 +62,8 @@ Dùng định dạng ISO-8601 UTC.
 
 Các tín hiệu boolean là đầu vào của simulator. Khi tích hợp production, chúng phải đến từ các dịch vụ payment, recipient, context hoặc device-risk được cấp phép.
 
+Mỗi tín hiệu trong `signals` là `StrictBool`: chỉ nhận `true`/`false` hợp lệ. Giá trị dạng string (`"yes"`, `"true"`) trả `422`.
+
 ## 3. Kiểm tra hoạt động
 
 `GET /health`
@@ -95,6 +97,7 @@ Request:
 
 Response `200`: một `PaymentCreatedEvent` có `transaction_id` và `created_at` mới.
 
+`sender_id` và `recipient_id` không được rỗng; `amount` phải lớn hơn 0. Payload sai schema trả `422`.
 ## 5. Nhận webhook giao dịch
 
 `POST /api/webhooks/payment-created`
@@ -127,11 +130,36 @@ Response:
 
 Endpoint này mô phỏng toàn bộ luồng: tạo event → tính rủi ro → chọn policy → ghi audit. Dữ liệu audit chỉ lưu trong bộ nhớ của process ở bản mẫu và sẽ mất khi backend khởi động lại. Cùng `transaction_id` với payload giống nhau là thao tác lặp an toàn; cùng `transaction_id` nhưng payload khác sẽ trả `409 Conflict`.
 
+### Execute transaction theo ID
+
+`POST /api/simulator/transactions/{transaction_id}/execute?policy_action=...`
+
+Request body: `TransactionConfirm` (`action` là `confirm` hoặc `cancel`). Query parameter `policy_action` chỉ nhận bốn giá trị `low_risk | review_required | cooling_off | hold_for_review`; giá trị khác trả `422`.
+
+Hành vi và mã lỗi:
+
+- Transaction không tồn tại → `400`.
+- Transaction đã được execute (không còn ở `created`) → `400`.
+- `policy_action` không hợp lệ → `422`.
+- `action` không hợp lệ → `422`.
+
+Mapping trạng thái khi `action = confirm`:
+
+```text
+low_risk        → payment_completed
+review_required → payment_completed
+cooling_off     → cooling_off
+hold_for_review → held_for_review
+```
+
+Khi `action = cancel`, trạng thái cuối là `rejected`.
+
 ## 7. Audit log
 
-`GET /api/audit/{transaction_id}`
+- `GET /api/audit/{transaction_id}`: Trả về các event của một giao dịch (`payment.created`, `risk.evaluation.started`, `risk.decision.created`, `document.analyzed` nếu có đối chiếu chứng từ, và event policy). Không tìm thấy trả `404`.
+- `GET /api/risk/audit-logs`: Trả danh sách quyết định rủi ro đã ghi nhận trong phiên chạy hiện tại.
 
-Trả về các event của một giao dịch: `payment.created`, `risk.evaluation.started`, `risk.decision.created` và event policy. Nếu không tìm thấy transaction, API trả `404`.
+Audit hiện lưu trong memory và không tồn tại sau khi process restart.
 
 ## 8. Tính điểm rủi ro
 
@@ -167,7 +195,30 @@ Quy tắc của bản mẫu hiện tại:
 - `40–69` → `review_required`.
 - `70–100` → `hold_for_review`.
 
-## 7. Ranh giới production
+## 9. Document Analysis & Counterfactual API
+
+Các route hỗ trợ đối chiếu chứng từ (fixture mẫu hoặc file tải lên `.pdf`, `.png`, `.jpg`, `.jpeg`, `.txt` tối đa **5 MB** — prototype rule-based extraction, chưa phải OCR production):
+
+```text
+GET  /api/documents/fixtures
+POST /api/documents/analyze
+GET  /api/documents/{transaction_id}
+```
+
+- `GET /api/documents/fixtures`: Trả danh sách 4 chứng từ mẫu an toàn (`qr_verify_fake`, `bill_amount_mismatch`, `contract_recipient_mismatch`, `clean_invoice`).
+- `POST /api/documents/analyze` (`multipart/form-data`): Nhận `document_type` (`qr | bill | contract | message`), `transaction_id`, `expected_amount`, `expected_recipient`, `base_risk_score`, `base_reasons_json`, cùng một trong các đầu vào `fixture_id`, `file`, hoặc `context_text`.
+  - Trả về `extracted_fields`, `signals`, `reasons` (tối đa 3 mã: `DOCUMENT_AMOUNT_MISMATCH` +24, `DOCUMENT_RECIPIENT_MISMATCH` +22, `URGENT_PAYMENT_LANGUAGE` +20), `document_risk_score`, `combined_risk_score`, `combined_risk_band`, `combined_policy_action`, và `counterfactuals`.
+  - File sai định dạng hoặc vượt quá 5 MB trả `400`. Không lưu raw bytes hay thông tin đăng nhập/ngân hàng thật.
+- `GET /api/documents/{transaction_id}`: Trả danh sách kết quả đối chiếu tài liệu gắn với giao dịch.
+
+## 10. Tra cứu giao dịch mô phỏng
+
+```text
+GET /api/simulator/transactions
+GET /api/simulator/transactions/{transaction_id}
+```
+
+## 11. Ranh giới production
 
 Bản mẫu không:
 
@@ -175,11 +226,23 @@ Bản mẫu không:
 - truy cập sổ cái thanh toán thật;
 - kiểm tra đầy đủ Accessibility, RAT hoặc screen mirroring từ trình duyệt;
 - tuyên bố Face Liveness chứng minh người dùng không bị lừa;
-- dùng dữ liệu fraud production hoặc tuyên bố độ chính xác production.
+- tuyên bố OCR/LLM production hoặc độ chính xác fraud production.
 
 Hợp đồng production trong tương lai cần bổ sung quyền truy cập, idempotency, lưu audit, phân quyền, version policy, rollback, quyền xử lý dispute và nguồn của từng tín hiệu trước khi cho phép tác động lên giao dịch thật.
 
-## 9. Dispute API
+## 12. Dispute API
+
+Các route hiện có:
+
+```text
+GET  /api/disputes
+POST /api/disputes
+GET  /api/disputes/{dispute_id}
+POST /api/disputes/{dispute_id}/request-evidence
+POST /api/disputes/{dispute_id}/evidence
+POST /api/disputes/{dispute_id}/submit-review
+POST /api/disputes/{dispute_id}/resolve
+```
 
 - `POST /api/disputes`: tạo dispute cho transaction đang ở `payment_completed`; trạng thái ban đầu là `dispute_opened`.
 - `POST /api/disputes/{dispute_id}/request-evidence`: `dispute_opened` → `evidence_requested`.

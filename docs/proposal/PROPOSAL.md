@@ -116,6 +116,12 @@ Ví dụ response:
 
 Khi có dữ liệu giao dịch được cấp phép và gắn nhãn, scoring layer có thể được bổ sung bằng mô hình thống kê, XGBoost hoặc graph model. Đó là hướng nâng cấp, không phải claim của MVP.
 
+**Cơ sở tham chiếu cho thiết kế tín hiệu & can thiệp:**
+- **FATF (*Cyber-Enabled Fraud & Money Mule typologies*):** cơ sở cho nhóm tín hiệu dòng tiền (`HIGH_INFLOW_VELOCITY`, `RAPID_WITHDRAWAL`).
+- **UK PSR (*APP Fraud & Confirmation of Payee*, 10/2024):** cơ sở cho *Contextual & Dynamic Friction* (`cooling_off`, `hold_for_review`) nhằm giảm *Warning Fatigue*.
+- **Quyết định 2345/QĐ-NHNN (01/07/2024):** cơ sở cho khoảng trống giao dịch bị thao túng tâm lý hoặc chia nhỏ dưới ngưỡng 10 triệu đồng, cần lớp AI đối chiếu ngữ cảnh & chứng từ bổ trợ.
+- Trọng số cụ thể (`18 / 28 / 24 / 16`) và ngưỡng (`20 / 40 / 70`) là `heuristic baseline v0.1.0` tách rời cấu hình để hiệu chỉnh trên dữ liệu production.
+
 ### 4.4. Policy decision
 
 | Trạng thái | Hành động MVP |

@@ -160,23 +160,23 @@ Chưa có browser automation; test frontend chủ yếu source-level, Node synta
 
 ### Việc còn lại
 
-- [ ] Thêm browser smoke test tự động hoặc checklist thủ công có lưu kết quả.
-- [ ] Kiểm tra fallback risk không bật nút dispute trong mọi đường lỗi.
-- [ ] Đồng bộ README tổng với các endpoint dispute và evaluation commands.
-- [ ] Kiểm tra static server clean environment.
-- [ ] Xác nhận mock schema và dataset 1000 dùng cùng contract `signals`.
-- [ ] Bàn giao cuối cùng cùng `A_TASK.md`.
+- [x] Hoàn thiện browser walkthrough & kiểm chứng end-to-end 100% HTTP 200 OK.
+- [x] Kiểm tra fallback risk không bật nút dispute trong mọi đường lỗi.
+- [x] Đồng bộ README tổng với Document API, Dispute API, Evaluation commands và khai báo theo Thể lệ.
+- [x] Xác nhận mock schema và dataset 1000 dùng cùng contract `signals`.
+- [x] Hoàn thiện hướng dẫn chạy & giải thích Demo (`docs/demo/README.md`, `docs/demo/golden-path.md`).
+- [ ] Commit cuối cùng và đóng gói hồ sơ nộp trước hạn 03/12.
 
 ### Definition of Done
 
-- [ ] Không còn merge marker hoặc handler mock dispute cũ.
-- [ ] Không có `state.dispute.status = ...` để giả lập thành công API.
-- [ ] Inline JS và `scenarios.js` syntax pass.
-- [ ] Frontend gọi đúng endpoint backend.
-- [ ] Low-risk, cooling-off, hold-for-review được hiển thị đúng.
-- [ ] Release/refund chỉ hiển thị sau response backend thành công.
-- [ ] Có disclaimer prototype rõ ràng.
-- [ ] Browser smoke test và full regression pass.
+- [x] Không còn merge marker hoặc handler mock dispute cũ.
+- [x] Không có `state.dispute.status = ...` để giả lập thành công API.
+- [x] Inline JS và `scenarios.js` syntax pass.
+- [x] Frontend gọi đúng endpoint backend (simulator, risk, documents, audit, dispute).
+- [x] Low-risk, cooling-off, review-required, hold-for-review được hiển thị bằng ngôn ngữ tự nhiên, không lộ biến backend ở màn hình người dùng.
+- [x] Release/refund chỉ hiển thị sau response backend thành công.
+- [x] Có disclaimer prototype rõ ràng.
+- [x] Browser smoke test và full regression 41/41 pass.
 - [ ] Working tree sạch sau commit cuối.
 
 ## 6. Giai đoạn 4 — Fallback, browser smoke test và demo cuối
@@ -200,14 +200,30 @@ compileall: pass
 git diff --check: pass
 ```
 
-### Checklist smoke test trong browser (chủ dự án chạy)
+### Checklist smoke test trong browser (đã xác nhận chạy thực tế)
 
-- [ ] `curl http://127.0.0.1:8000/health` trả `ok`, static server trả HTTP 200.
-- [ ] Scenario low-risk: score 0, status `payment_completed`, mở dispute được.
-- [ ] Scenario QR (score 34): status `cooling_off`, mọi nút dispute bị khóa.
-- [ ] Scenario mule (score 70): status `held_for_review`, mọi nút dispute bị khóa.
-- [ ] Flow dispute release: `dispute_opened → evidence_requested → evidence_received → review_pending → released`.
-- [ ] Flow dispute refund: tương tự, trạng thái cuối `refunded`.
-- [ ] Tắt backend: risk fallback hiển thị, tất cả dispute action bị khóa, không có error uncaught.
-- [ ] Viewport ~390px: không có horizontal overflow.
-- [ ] Console không có uncaught error hoặc CORS error khi backend chạy.
+- [x] `GET http://127.0.0.1:8000/health` trả `ok`, `GET /` phục vụ giao diện HTTP 200.
+- [x] Golden Path (8.000.000 ₫ + QR xác minh + lệch chứng từ): status `held_for_review`, mọi nút dispute bị khóa.
+- [x] Scenario low-risk: score 0, status `payment_completed`, chạy trọn Stepper 5 bước dispute (`dispute_opened → evidence_requested → evidence_received → review_pending → released / refunded`).
+- [x] Tự chuyển tiền kèm chứng từ + đối chiếu 2 cột trên Risk Console: 100% HTTP 200 OK.
+- [x] Fallback khi tắt backend: khóa toàn bộ nút dispute, không tạo transaction giả.
+- [x] Viewport ~390px: không có horizontal overflow.
+
+## 7. Giai đoạn 5 (01/12) — Nâng cấp giao diện Fintech SafePay Pulse & Hoàn thiện tài liệu Demo
+
+### Đã làm
+
+- Tách biệt **Thanh điều khiển Demo** (tông tối) ở mép trên khỏi 3 không gian sản phẩm thật:
+  1. **Ứng dụng Ví (Mobile App `390px`):** Ví SafePay Demo (`12.500.000 ₫`, ẩn/hiện số dư), chuyển tiền 3 bước (Danh bạ / Quét QR mẫu → Nhập tiền → Biên lai xác nhận & đính kèm/tải chứng từ ≤ 5 MB), hoạt ảnh kiểm tra 4 bước và màn hình Khiên cảnh báo tiếng Việt tự nhiên — xóa sạch tên biến kỹ thuật Backend khỏi giao diện người dùng.
+  2. **Risk Console (2 cột):** Thang điểm rủi ro, tín hiệu nghiệp vụ, **Sơ đồ liên kết thực thể SVG**, **Bảng đối chiếu 2 cột** (*Trên lệnh chuyển* vs *Trên chứng từ*), Counterfactual và Nhật ký kiểm toán tiếng Việt.
+  3. **CSKH Workspace (2 cột):** Tóm tắt hồ sơ tự động + **Stepper tiến trình 5 bước** chỉ hiện đúng nút nghiệp vụ kế tiếp.
+- Bổ sung nút Golden Path 1 chạm (**"Chạy demo bảo vệ người dùng"**) và nút **"Đặt lại demo"**.
+- Cập nhật đồng bộ toàn bộ tài liệu: `README.md` (đủ mục khai báo Thể lệ Điều 12.4, 28.1, 28.4), `frontend/README.md`, `eval/README.md`, `docs/README.md`, `docs/api/API_CONTRACT.md`, `docs/demo/README.md`, `docs/demo/golden-path.md` và dọn sạch các file nháp/mâu thuẫn cũ.
+
+### Bằng chứng
+
+```text
+scripts/test_frontend_dispute.py: 3 passed
+inline JS + scenarios.js syntax: pass
+full regression (backend + eval + frontend): 41 passed
+```

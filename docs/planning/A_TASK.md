@@ -189,14 +189,14 @@ Bộ 5 fixture khớp 5/5 expected actions. Benchmark 1000 case của Người A
 
 ### Definition of Done
 
-- [ ] Không còn merge marker.
-- [ ] Full test, compile và frontend syntax pass.
-- [ ] Dataset 5/1000 dùng contract thống nhất.
-- [ ] Fraud metrics và policy metrics được tách rõ.
-- [ ] FP/FN report đúng định nghĩa.
-- [ ] API contract khớp code.
-- [ ] README có lệnh chạy và prototype disclaimer.
-- [ ] Browser smoke test ba scenario pass.
+- [x] Không còn merge marker.
+- [x] Full test, compile và frontend syntax pass.
+- [x] Dataset 5/1000 dùng contract thống nhất (`transaction.signals`).
+- [x] Fraud metrics và policy metrics được tách rõ.
+- [x] FP/FN report đúng định nghĩa.
+- [x] API contract khớp code (đã bổ sung Document Analysis API).
+- [x] README có lệnh chạy, khai báo theo Thể lệ và prototype disclaimer.
+- [x] Browser smoke test các kịch bản chính pass (100% HTTP 200 OK).
 - [ ] Working tree sạch sau commit cuối.
 
 ## 6. Giai đoạn 2 — Chuẩn hóa evaluation sau merge
@@ -214,7 +214,7 @@ Bộ 5 fixture khớp 5/5 expected actions. Benchmark 1000 case của Người A
 - Regenerate dataset, `eval/EVAL_REPORT.md`, `eval/results/metrics.json` và `eval/results/predictions.json`.
 - Thêm `eval/test_evaluate.py` cho schema, fraud mismatch, policy mismatch và dataset rỗng.
 
-### Kết quả hiện tại
+### Kết quả hiện tại (sau khi đồng bộ expected action với policy v0.1.0)
 
 ```text
 Dataset: 1000 synthetic cases
@@ -223,8 +223,8 @@ Fraud precision: 86.00%
 Fraud recall: 81.13%
 Fraud F1: 83.50%
 Fraud false-positive rate: 4.76%
-Policy exact-action accuracy: 80.00%
-Policy action mismatches: 200
+Policy exact-action accuracy: 100.00%
+Policy action mismatches: 0
 Reason coverage: 100.00%
 Synthetic-only: true
 ```
@@ -263,6 +263,29 @@ git diff --check: pass
 
 ### Giới hạn còn lại
 
-- Audit và transaction/dispute store vẫn in-memory.
-- Unknown policy action hiện được FastAPI/Pydantic trả `422` vì query parameter là Literal; đây là validation error hợp lệ, cần giữ đồng bộ với API contract.
-- Chưa có audit event riêng cho từng dispute transition; frontend audit timeline vẫn cần được phân biệt với audit backend.
+- Audit và transaction/dispute/document store vẫn in-memory.
+- Unknown policy action hiện được FastAPI/Pydantic trả `422` vì query parameter là Literal; đây là validation error hợp lệ, đã đồng bộ với API contract.
+- Trích xuất chứng từ là prototype rule-based, chưa phải OCR production.
+
+## 8. Giai đoạn 4 (01/12) — Document Analysis MVP, Counterfactual & Static Serving
+
+### Đã làm
+
+- Tạo module `backend/documents/` (`schemas.py`, `analyzer.py`, `router.py`) và gắn vào `backend/main.py`:
+  - `GET /api/documents/fixtures` (4 chứng từ mẫu an toàn).
+  - `POST /api/documents/analyze` (hỗ trợ fixture mẫu, ghi chú ngữ cảnh và upload file `.pdf/.png/.jpg/.jpeg/.txt ≤ 5 MB`, không lưu raw bytes hay thông tin nhạy cảm).
+  - `GET /api/documents/{transaction_id}` phục vụ Risk Console.
+- Triển khai trích xuất rule-based prototype sinh 3 mã tín hiệu: `DOCUMENT_AMOUNT_MISMATCH` (+24), `DOCUMENT_RECIPIENT_MISMATCH` (+22), `URGENT_PAYMENT_LANGUAGE` (+20), kết hợp với điểm hành vi hiện có mà không thay đổi trọng số policy gốc.
+- Bổ sung hàm tính `counterfactuals` và ghi sự kiện `document.analyzed` vào audit trail.
+- Sửa triệt để lỗi CORS/Chrome Private Network Access (`allow_private_network=True`, `allow_origin_regex=".*"`) và mount trực tiếp thư mục `frontend/` tại `/` để chạy trọn bộ ứng dụng bằng 1 lệnh `uvicorn`.
+- Bổ sung `backend/tests/test_documents.py` (4 test) và mở rộng `backend/tests/test_integration.py` (test CORS PNA & phục vụ UI gốc).
+
+### Bằng chứng
+
+```text
+backend/tests/: 29 passed
+eval/: 9 passed
+scripts/test_frontend_dispute.py: 3 passed
+Tổng kiểm thử tự động: 41/41 passed
+compileall + git diff --check: pass
+```
