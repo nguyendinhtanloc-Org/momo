@@ -1,0 +1,82 @@
+[
+  {
+    "id": "legitimate-familiar-001",
+    "label": "legitimate",
+    "expected_action": "low_risk",
+    "transaction": {
+      "sender_id": "user-1",
+      "recipient_id": "friend-1",
+      "amount": 200000,
+      "signals": {
+        "new_recipient": false,
+        "high_inflow_velocity": false,
+        "rapid_withdrawal": false,
+        "external_qr_or_link": false
+      }
+    }
+  },
+  {
+    "id": "legitimate-new-shop-001",
+    "label": "legitimate_new_recipient",
+    "expected_action": "low_risk",
+    "transaction": {
+      "sender_id": "user-1",
+      "recipient_id": "shop-1",
+      "amount": 500000,
+      "signals": {
+        "new_recipient": true,
+        "high_inflow_velocity": false,
+        "rapid_withdrawal": false,
+        "external_qr_or_link": false
+      }
+    }
+  },
+  {
+    "id": "mule-001",
+    "label": "suspected_mule",
+    "expected_action": "hold_for_review",
+    "transaction": {
+      "sender_id": "user-1",
+      "recipient_id": "recipient-1",
+      "amount": 5000000,
+      "signals": {
+        "new_recipient": true,
+        "high_inflow_velocity": true,
+        "rapid_withdrawal": true,
+        "external_qr_or_link": false
+      }
+    }
+  },
+  {
+    "id": "triangular-shop-001",
+    "label": "triangular_dispute",
+    "expected_action": "cooling_off",
+    "transaction": {
+      "sender_id": "user-2",
+      "recipient_id": "shop-2",
+      "amount": 3000000,
+      "signals": {
+        "new_recipient": true,
+        "high_inflow_velocity": false,
+        "rapid_withdrawal": false,
+        "external_qr_or_link": true
+      }
+    }
+  },
+  {
+    "id": "insufficient-001",
+    "label": "insufficient_data",
+    "expected_action": "low_risk",
+    "transaction": {
+      "sender_id": "user-3",
+      "recipient_id": "unknown-1",
+      "amount": 100000,
+      "signals": {
+        "new_recipient": false,
+        "high_inflow_velocity": false,
+        "rapid_withdrawal": false,
+        "external_qr_or_link": false
+      }
+    }
+  }
+]
