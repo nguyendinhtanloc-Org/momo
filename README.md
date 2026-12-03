@@ -1,6 +1,8 @@
 # SafePay Pulse (MoMo SafePay Guard)
 
 **Cuộc thi:** MoMo Tech Contest 2026 — *Imagine the Future Workspace (Human Centered. AI Powered)*
+**Đội thi:** Joxas (`TD26-5HY4ME`)
+**Bản Demo trực tuyến (Live):** https://safepay-pulse.vercel.app (Swagger API: https://safepay-pulse.vercel.app/docs)
 **Chủ đề:** Chống lừa đảo kết hợp trợ lý thanh toán an toàn
 **Định vị:** Lớp hỗ trợ ra quyết định rủi ro trước giao dịch có giải thích (explainable pre-transaction risk decision layer), đối chiếu chứng từ tự động và xử lý khiếu nại ở cấp giao dịch.
 
@@ -12,18 +14,21 @@
 
 ```text
 momo/
+├── api/
+│   └── index.py                     # Entrypoint ASGI cho Vercel Python Runtime
 ├── backend/
-│   ├── main.py                      # FastAPI app, CORS/PNA, mount static frontend tại /
+│   ├── main.py                      # FastAPI app, CORS/PNA, Security Headers, mount static frontend
 │   ├── simulator/                   # Payment authorization simulator & trạng thái giao dịch
 │   ├── risk/                        # Rule-based explainable scoring & policy engine (v0.1.0)
 │   ├── documents/                   # Đối chiếu chứng từ (fixture + upload ≤5MB) & Counterfactual
 │   ├── audit/                       # Audit trail in-memory & SHA-256 idempotency fingerprint
 │   ├── dispute/                     # State machine khiếu nại cấp giao dịch (5 bước)
 │   └── tests/                       # 29 unit & integration tests (pytest)
-├── frontend/
-│   ├── index.html                   # Ứng dụng Web 3 góc nhìn: Ví Khách hàng, Risk Console, CSKH
+├── frontend/                        # Nguồn giao diện Web 3 góc nhìn (Ví, Risk Console, CSKH)
+│   ├── index.html
 │   ├── mock/scenarios.js            # Dữ liệu người nhận mẫu, QR demo, chứng từ & kịch bản
-│   └── README.md                    # Hướng dẫn chi tiết frontend
+│   └── README.md
+├── public/                          # Bản tĩnh phục vụ trực tiếp trên Vercel Edge CDN
 ├── eval/
 │   ├── data/                        # 5 fixture contract + 1.000 synthetic benchmark cases
 │   ├── run_evaluation.py            # Đánh giá bộ 5 fixture
@@ -34,9 +39,10 @@ momo/
 ├── docs/
 │   ├── proposal/PROPOSAL.md         # Đề xuất sản phẩm
 │   ├── api/API_CONTRACT.md          # Hợp đồng API nguồn sự thật
-│   ├── demo/                        # Hướng dẫn chạy & giải thích chi tiết các kịch bản Demo
+│   ├── demo/                        # Hướng dẫn chạy, kịch bản Golden Path & ảnh bill mẫu
 │   ├── evaluation/error-analysis.md # Phân tích lỗi FP/FN trên tập 1.000 mẫu
 │   └── planning/                    # PLAN.md, TIMELINE.md, A_TASK.md, B_TASK.md
+├── vercel.json                      # Cấu hình deploy Vercel FastAPI
 ├── requirements.txt
 └── .env.example
 ```
