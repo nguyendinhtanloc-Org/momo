@@ -1336,7 +1336,9 @@
     <script src="mock/scenarios.js"></script>
     <script>
       const API_BASE = window.SAFEPAY_API_BASE
-        || (window.location.port === '8000' ? '' : 'http://127.0.0.1:8000');
+        || (['5173', '3000'].includes(window.location.port) || window.location.protocol === 'file:'
+          ? 'http://127.0.0.1:8000'
+          : '');
 
       const scenarioData = window.SafePayScenarios;
       const recipientData = window.SafePayRecipients;

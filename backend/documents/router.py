@@ -9,6 +9,7 @@ from backend.audit.service import append_audit
 from backend.documents.analyzer import (
     DOCUMENT_FIXTURES,
     DOCUMENTS_DB,
+    MAX_DOCUMENT_BYTES,
     analyze_document_text,
     extract_text_from_bytes,
     validate_upload,
@@ -79,7 +80,7 @@ async def analyze_document(
         return result
 
     if file is not None:
-        raw_bytes = await file.read()
+        raw_bytes = await file.read(MAX_DOCUMENT_BYTES + 1)
         try:
             safe_name = validate_upload(file.filename, raw_bytes)
         except ValueError as exc:

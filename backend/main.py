@@ -46,7 +46,7 @@ allowed_origin_regex = os.getenv("ALLOWED_ORIGIN_REGEX", r".*")
 cors_kwargs: dict = {
     "allow_origins": allowed_origins,
     "allow_origin_regex": allowed_origin_regex,
-    "allow_credentials": True,
+    "allow_credentials": False,
     "allow_methods": ["*"],
     "allow_headers": ["*"],
 }
@@ -54,6 +54,15 @@ if "allow_private_network" in inspect.signature(CORSMiddleware.__init__).paramet
     cors_kwargs["allow_private_network"] = True
 
 app.add_middleware(CORSMiddleware, **cors_kwargs)
+
+
+@app.middleware("http")
+async def add_security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    return response
 
 app.include_router(dispute_router)
 app.include_router(documents_router)
